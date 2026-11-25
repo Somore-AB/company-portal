@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { EmploymentStatus } from "./labels";
-import { containsPattern, type EmployeeListQuery } from "./schemas";
+import { containsPattern } from "@/lib/search";
+import type { EmployeeListQuery } from "./schemas";
 
 // The company_id filters scope the UI to the company in the URL; RLS decides access.
 

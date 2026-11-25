@@ -7,6 +7,8 @@ export const auditTableLabels = {
   company_admins: "Företagsadministratörer",
   departments: "Avdelningar",
   employees: "Anställda",
+  assets: "Utrustning",
+  asset_assignments: "Utlämningar",
 } as const;
 
 export type AuditTable = keyof typeof auditTableLabels;

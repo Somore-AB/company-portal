@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { containsPattern, employeeFormFields, employeeListQuerySchema, employeeSchema } from "./schemas";
+import { employeeFormFields, employeeListQuerySchema, employeeSchema } from "./schemas";
 
 const valid = {
   employeeNumber: " E-1 ",
@@ -64,12 +64,5 @@ describe("employeeListQuerySchema", () => {
     expect(
       employeeListQuerySchema.parse({ q: " berg ", status: "on_leave", archived: "1", page: "3" }),
     ).toMatchObject({ q: "berg", status: "on_leave", archived: "1", page: 3 });
-  });
-});
-
-describe("containsPattern", () => {
-  it("lower-cases and escapes wildcards", () => {
-    expect(containsPattern("ÖBERG")).toBe("%öberg%");
-    expect(containsPattern("50%_a\\b")).toBe("%50\\%\\_a\\\\b%");
   });
 });

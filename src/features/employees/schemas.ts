@@ -59,8 +59,3 @@ export type EmployeeListQuery = z.infer<typeof employeeListQuerySchema>;
 export const departmentSchema = z.object({
   name: z.string().trim().min(1, "Ange ett namn.").max(200, "Namnet får vara högst 200 tecken."),
 });
-
-// Escapes LIKE wildcards so user input is matched literally.
-export function containsPattern(text: string): string {
-  return `%${text.toLocaleLowerCase("sv").replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
-}
