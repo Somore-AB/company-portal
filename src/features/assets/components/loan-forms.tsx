@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { FormError } from "@/features/auth/components/form-error";
 import type { FormState } from "../actions";
-import { assetStatusLabels, returnStatuses } from "../labels";
+import { assetStatusLabels, returnStatuses, type AssetStatus } from "../labels";
 
 // Actions arrive already bound to their ids by the server component: an action
 // bound in client code doesn't work for forms submitted before JavaScript has loaded.
@@ -27,7 +27,21 @@ function Result({ state }: { state: FormState }) {
   return null;
 }
 
-export function AssignForm({ action, employees }: { action: Action; employees: { id: string; label: string }[] }) {
+type AssignProps = {
+  action: Action;
+  employees: { id: string; label: string }[];
+  label?: string;
+  submitLabel?: string;
+  withNotes?: boolean;
+};
+
+export function AssignForm({
+  action,
+  employees,
+  label = "Lämna ut till",
+  submitLabel = "Lämna ut",
+  withNotes = true,
+}: AssignProps) {
   const [state, formAction, pending] = useActionState(action, idle);
 
   if (employees.length === 0) {
@@ -37,7 +51,7 @@ export function AssignForm({ action, employees }: { action: Action; employees: {
   return (
     <form action={formAction} className="grid max-w-md gap-3">
       <div className="grid gap-2">
-        <Label htmlFor="employeeId">Lämna ut till</Label>
+        <Label htmlFor="employeeId">{label}</Label>
         <NativeSelect id="employeeId" name="employeeId" defaultValue="" className="w-full" required>
           <NativeSelectOption value="" disabled>
             Välj anställd
@@ -49,19 +63,28 @@ export function AssignForm({ action, employees }: { action: Action; employees: {
           ))}
         </NativeSelect>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="loan-notes">Anteckning (valfri)</Label>
-        <Input id="loan-notes" name="notes" maxLength={2000} autoComplete="off" />
-      </div>
+      {withNotes && (
+        <div className="grid gap-2">
+          <Label htmlFor="loan-notes">Anteckning (valfri)</Label>
+          <Input id="loan-notes" name="notes" maxLength={2000} autoComplete="off" />
+        </div>
+      )}
       <Result state={state} />
       <Button type="submit" disabled={pending} className="justify-self-start">
-        Lämna ut
+        {submitLabel}
       </Button>
     </form>
   );
 }
 
-export function ReturnForm({ action }: { action: Action }) {
+export function ReturnForm({
+  action,
+  statusLabels = assetStatusLabels,
+}: {
+  action: Action;
+  // Vehicles describe the same statuses differently.
+  statusLabels?: Record<AssetStatus, string>;
+}) {
   const [state, formAction, pending] = useActionState(action, idle);
 
   return (
@@ -71,7 +94,7 @@ export function ReturnForm({ action }: { action: Action }) {
         <NativeSelect id="returnStatus" name="returnStatus" defaultValue="in_stock" className="w-full">
           {returnStatuses.map((status) => (
             <NativeSelectOption key={status} value={status}>
-              {assetStatusLabels[status]}
+              {statusLabels[status]}
             </NativeSelectOption>
           ))}
         </NativeSelect>

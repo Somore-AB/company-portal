@@ -209,6 +209,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"phone_subscription_assignments": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"returned_at": string | null,"returned_by": string | null,"subscription_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id": string,"created_at"?: string,"employee_id": string,"id"?: string,"returned_at"?: string | null,"returned_by"?: string | null,"subscription_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id"?: string,"created_at"?: string,"employee_id"?: string,"id"?: string,"returned_at"?: string | null,"returned_by"?: string | null,"subscription_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "phone_subscription_assignments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "phone_subscription_assignments_employee_fkey"
+      columns: ["company_id","employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "phone_subscription_assignments_subscription_fkey"
+      columns: ["company_id","subscription_id"]
+isOneToOne: false
+      referencedRelation: "phone_subscriptions"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"phone_subscriptions": {
+                  Row: {
+                    "archived_at": string | null,"company_id": string,"contract_end": string | null,"contract_start": string | null,"created_at": string,"currency": string,"data_allowance": string | null,"id": string,"monthly_cost": number | null,"notes": string | null,"operator": string,"phone_number": string,"plan_name": string | null,"sim_type": Database["public"]['Enums']["sim_type"],"status": Database["public"]['Enums']["subscription_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"company_id": string,"contract_end"?: string | null,"contract_start"?: string | null,"created_at"?: string,"currency"?: string,"data_allowance"?: string | null,"id"?: string,"monthly_cost"?: number | null,"notes"?: string | null,"operator": string,"phone_number": string,"plan_name"?: string | null,"sim_type"?: Database["public"]['Enums']["sim_type"],"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"company_id"?: string,"contract_end"?: string | null,"contract_start"?: string | null,"created_at"?: string,"currency"?: string,"data_allowance"?: string | null,"id"?: string,"monthly_cost"?: number | null,"notes"?: string | null,"operator"?: string,"phone_number"?: string,"plan_name"?: string | null,"sim_type"?: Database["public"]['Enums']["sim_type"],"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "phone_subscriptions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"deactivated_at": string | null,"email": string,"full_name": string,"id": string,"updated_at": string
@@ -307,6 +359,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vehicle_assignments": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"notes": string | null,"return_status": Database["public"]['Enums']["asset_status"] | null,"returned_at": string | null,"returned_by": string | null,"updated_at": string,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id": string,"created_at"?: string,"employee_id": string,"id"?: string,"notes"?: string | null,"return_status"?: Database["public"]['Enums']["asset_status"] | null,"returned_at"?: string | null,"returned_by"?: string | null,"updated_at"?: string,"vehicle_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id"?: string,"created_at"?: string,"employee_id"?: string,"id"?: string,"notes"?: string | null,"return_status"?: Database["public"]['Enums']["asset_status"] | null,"returned_at"?: string | null,"returned_by"?: string | null,"updated_at"?: string,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_assignments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_assignments_employee_fkey"
+      columns: ["company_id","employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "vehicle_assignments_vehicle_fkey"
+      columns: ["company_id","vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"vehicles": {
+                  Row: {
+                    "archived_at": string | null,"company_id": string,"created_at": string,"fuel_card_ref": string | null,"fuel_type": Database["public"]['Enums']["fuel_type"] | null,"id": string,"insurance_renewal_date": string | null,"insurer": string | null,"lease_end_date": string | null,"make": string,"mileage": number | null,"model": string | null,"model_year": number | null,"next_inspection_date": string | null,"notes": string | null,"ownership": Database["public"]['Enums']["asset_ownership"],"registration_number": string,"status": Database["public"]['Enums']["asset_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"company_id": string,"created_at"?: string,"fuel_card_ref"?: string | null,"fuel_type"?: Database["public"]['Enums']["fuel_type"] | null,"id"?: string,"insurance_renewal_date"?: string | null,"insurer"?: string | null,"lease_end_date"?: string | null,"make": string,"mileage"?: number | null,"model"?: string | null,"model_year"?: number | null,"next_inspection_date"?: string | null,"notes"?: string | null,"ownership"?: Database["public"]['Enums']["asset_ownership"],"registration_number": string,"status"?: Database["public"]['Enums']["asset_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"company_id"?: string,"created_at"?: string,"fuel_card_ref"?: string | null,"fuel_type"?: Database["public"]['Enums']["fuel_type"] | null,"id"?: string,"insurance_renewal_date"?: string | null,"insurer"?: string | null,"lease_end_date"?: string | null,"make"?: string,"mileage"?: number | null,"model"?: string | null,"model_year"?: number | null,"next_inspection_date"?: string | null,"notes"?: string | null,"ownership"?: Database["public"]['Enums']["asset_ownership"],"registration_number"?: string,"status"?: Database["public"]['Enums']["asset_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicles_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -330,7 +434,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","billing_period": "monthly"|"yearly","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated","licensing_model": "per_seat"|"company_wide","subscription_status": "active"|"cancelled"
+            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","billing_period": "monthly"|"yearly","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated","fuel_type": "petrol"|"diesel"|"electric"|"hybrid"|"plugin_hybrid"|"gas"|"other","licensing_model": "per_seat"|"company_wide","sim_type": "sim"|"esim","subscription_status": "active"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -450,7 +554,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"billing_period": ["monthly", "yearly"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"],"licensing_model": ["per_seat", "company_wide"],"subscription_status": ["active", "cancelled"]
+            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"billing_period": ["monthly", "yearly"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"],"fuel_type": ["petrol", "diesel", "electric", "hybrid", "plugin_hybrid", "gas", "other"],"licensing_model": ["per_seat", "company_wide"],"sim_type": ["sim", "esim"],"subscription_status": ["active", "cancelled"]
           }
         }
 } as const

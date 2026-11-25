@@ -34,7 +34,16 @@ export function stockholmDayStart(date: string): string {
   return new Date(utcMidnight - stockholmOffsetMinutes(new Date(utcMidnight)) * 60_000).toISOString();
 }
 
-export function nextDay(date: string): string {
+export function addDays(date: string, days: number): string {
   const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+export function nextDay(date: string): string {
+  return addDays(date, 1);
+}
+
+// Today's calendar date (YYYY-MM-DD) in Sweden, whatever the server's time zone.
+export function todayInStockholm(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(now);
 }
