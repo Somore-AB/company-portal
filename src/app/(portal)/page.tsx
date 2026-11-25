@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
 import { listCompanies } from "@/features/companies/queries";
 
 export const metadata: Metadata = { title: "Välj företag – Företagsportal" };
@@ -18,9 +19,10 @@ export default async function CompanySwitcherPage() {
             <li key={company.id}>
               <Link
                 href={`/${company.id}`}
-                className="block rounded-lg border p-4 font-medium transition-colors hover:bg-muted"
+                className="flex items-center justify-between gap-3 rounded-lg border p-4 font-medium transition-colors hover:bg-muted"
               >
                 {company.name}
+                <CompanyLogo name={company.name} logoPath={company.logoPath} size="sm" />
               </Link>
             </li>
           ))}
