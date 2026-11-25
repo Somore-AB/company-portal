@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/users", label: "Användare" },
   { href: "/admin/invite", label: "Bjud in" },
   { href: "/admin/companies", label: "Företag och moduler" },
+  { href: "/admin/software", label: "Programvarukatalog" },
   { href: "/admin/audit", label: "Granskningslogg" },
 ];
 

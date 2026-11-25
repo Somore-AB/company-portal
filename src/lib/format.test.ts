@@ -3,7 +3,7 @@ import { formatDateTime, formatMoney, nextDay, stockholmDayStart } from "./forma
 
 describe("formatMoney", () => {
   it("formats SEK the Swedish way", () => {
-    expect(formatMoney(12345.5, "SEK").replace(/ | /g, " ")).toBe("12 345,50 kr");
+    expect(formatMoney(12345.5, "SEK").replace(/\u00a0|\u202f/g, " ")).toBe("12 345,50 kr");
   });
 });
 

@@ -5,6 +5,7 @@ import { enabledCategories, typesOf } from "@/features/assets/categories";
 import { AssetForm } from "@/features/assets/components/asset-form";
 import { getAsset } from "@/features/assets/queries";
 import { getCompany } from "@/features/companies/queries";
+import { moneyInputValue } from "@/lib/money";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Redigera utrustning – Företagsportal" };
@@ -38,7 +39,7 @@ export default async function EditAssetPage({ params }: PageProps<"/[companyId]/
           ownership: asset.ownership,
           status: asset.status,
           purchaseDate: asset.purchase_date ?? "",
-          purchaseCost: asset.purchase_cost !== null ? String(asset.purchase_cost).replace(".", ",") : "",
+          purchaseCost: moneyInputValue(asset.purchase_cost),
           supplier: asset.supplier ?? "",
           warrantyUntil: asset.warranty_until ?? "",
           nextInspectionDate: asset.next_inspection_date ?? "",

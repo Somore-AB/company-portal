@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalMoney } from "@/lib/money";
 import { assetOwnerships, assetStatuses, assetTypes, manualAssetStatuses, returnStatuses } from "./labels";
 
 const emptyToNull = (value: string) => (value === "" ? null : value);
@@ -8,14 +9,6 @@ const optionalDate = z
   .trim()
   .transform(emptyToNull)
   .pipe(z.iso.date("Ange datum som ÅÅÅÅ-MM-DD.").nullable());
-
-// Swedish input like "12 345,50" becomes 12345.5.
-const optionalMoney = z
-  .string()
-  .trim()
-  .transform((value) => value.replace(/[\s ]/g, "").replace(",", "."))
-  .refine((value) => value === "" || /^\d{1,10}(\.\d{1,2})?$/.test(value), "Ange ett belopp, t.ex. 12 345,50.")
-  .transform((value) => (value === "" ? null : Number(value)));
 
 export const assetSchema = z.object({
   assetTag: z.string().trim().min(1, "Ange en tagg.").max(50, "Taggen får vara högst 50 tecken."),
