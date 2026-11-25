@@ -2,47 +2,25 @@ name: Deploy database migrations
 
 # Manual only. GitHub Free has no required reviewers for private repos, so a
 # production deploy is a deliberate run from main with a typed confirmation.
+# There is one hosted database (portal-prod); development and tests use the local stack.
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: "Database to migrate"
-        type: choice
-        options: [portal-dev, portal-prod]
-        default: portal-dev
       confirm:
-        description: "For portal-prod, type: deploy to production"
+        description: "Type: deploy to production"
         type: string
-        required: false
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-db-${{ inputs.target }}
+  group: deploy-db
   cancel-in-progress: false
 
 jobs:
-  dev:
-    if: inputs.target == 'portal-dev'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Push migrations to portal-dev
-        run: npx supabase db push --remote="$PROJECT_REF" --password "$DB_PASSWORD" --yes
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_ID_DEV }}
-          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
-
   production:
-    if: inputs.target == 'portal-prod' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Environment secrets are only released to main (deployment branch policy).
