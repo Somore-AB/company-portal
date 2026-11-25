@@ -5,11 +5,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { setEmployeeArchived } from "@/features/employees/actions";
 import { employmentStatusLabels } from "@/features/employees/labels";
 import { getEmployee } from "@/features/employees/queries";
+import { formatDateTime } from "@/lib/format";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Anställd – Företagsportal" };
-
-const timestampFormat = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "short" });
 
 export default async function EmployeePage({ params }: PageProps<"/[companyId]/employees/[employeeId]">) {
   const { companyId: rawCompanyId, employeeId: rawEmployeeId } = await params;
@@ -56,7 +55,7 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
 
       {archived && (
         <p className="rounded-lg border bg-muted/50 p-3 text-sm">
-          Arkiverad {timestampFormat.format(new Date(employee.archived_at!))}. Arkiverade anställda visas inte i listan
+          Arkiverad {formatDateTime(employee.archived_at!)}. Arkiverade anställda visas inte i listan
           som standard.
         </p>
       )}

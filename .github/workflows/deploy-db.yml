@@ -1,21 +1,30 @@
 name: Deploy database migrations
 
+# Manual only. GitHub Free has no required reviewers for private repos, so a
+# production deploy is a deliberate run from main with a typed confirmation.
 on:
-  push:
-    branches: [main]
-    paths: ["supabase/migrations/**"]
-  workflow_dispatch: # manual run: pushes migrations to portal-dev
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Database to migrate"
+        type: choice
+        options: [portal-dev, portal-prod]
+        default: portal-dev
+      confirm:
+        description: "For portal-prod, type: deploy to production"
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-db-${{ github.event_name }}
+  group: deploy-db-${{ inputs.target }}
   cancel-in-progress: false
 
 jobs:
   dev:
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.target == 'portal-dev'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,11 +42,17 @@ jobs:
           DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_DEV }}
 
   production:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: inputs.target == 'portal-prod' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production # requires manual approval
+    # Environment secrets are only released to main (deployment branch policy).
+    environment: production
     steps:
+      - name: Check confirmation
+        if: inputs.confirm != 'deploy to production'
+        run: |
+          echo "::error::Type 'deploy to production' in the confirm field to migrate portal-prod."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

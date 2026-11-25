@@ -1,6 +1,6 @@
 import "server-only";
 import { isAuthRetryableFetchError, type JwtPayload } from "@supabase/supabase-js";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -60,4 +60,11 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin> => {
 
 export function hasAnyRole(admin: CurrentAdmin): boolean {
   return admin.isHeadAdmin || admin.companyIds.length > 0;
+}
+
+// For pages and queries. Server actions return an error message instead of a 404.
+export async function requireHeadAdmin(): Promise<CurrentAdmin> {
+  const admin = await getCurrentAdmin();
+  if (!admin.isHeadAdmin) notFound();
+  return admin;
 }
