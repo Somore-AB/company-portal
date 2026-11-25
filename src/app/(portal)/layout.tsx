@@ -31,8 +31,8 @@ export default async function PortalLayout({ children }: { children: React.React
               Företag
             </Link>
             {admin.isHeadAdmin && (
-              <Link href="/admin/invite" className="hover:underline">
-                Bjud in administratör
+              <Link href="/admin/users" className="hover:underline">
+                Administration
               </Link>
             )}
           </nav>
