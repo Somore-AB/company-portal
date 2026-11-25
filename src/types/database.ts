@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"companies": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"id": string,"name": string,"org_number": string,"updated_at": string
+                    "archived_at": string | null,"created_at": string,"id": string,"logo_path": string | null,"name": string,"org_number": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"org_number": string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name": string,"org_number": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"org_number"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"org_number"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

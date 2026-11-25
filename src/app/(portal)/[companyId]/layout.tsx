@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { enabledCategories } from "@/features/assets/categories";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
 import { CompanyNav, type NavSection } from "@/features/companies/components/company-nav";
 import { getCompany } from "@/features/companies/queries";
 import { uuidParam } from "@/lib/route-params";
@@ -38,7 +39,10 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
   return (
     <div className="grid gap-6">
       <div className="grid gap-3">
-        <h1 className="text-xl font-semibold">{company.name}</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-xl font-semibold">{company.name}</h1>
+          <CompanyLogo name={company.name} logoPath={company.logoPath} />
+        </div>
         <CompanyNav companyId={company.id} sections={sections} />
       </div>
       {children}
