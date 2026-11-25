@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { enabledCategories } from "@/features/assets/categories";
 import { CompanyNav } from "@/features/companies/components/company-nav";
 import { getCompany } from "@/features/companies/queries";
 import { uuidParam } from "@/lib/route-params";
@@ -9,11 +10,13 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
   const company = await getCompany(uuidParam((await params).companyId));
   if (!company) notFound();
 
+  const assetSections = enabledCategories(company.modules).map(({ slug, label }) => ({ slug, label }));
+
   return (
     <div className="grid gap-6">
       <div className="grid gap-3">
         <h1 className="text-xl font-semibold">{company.name}</h1>
-        <CompanyNav companyId={company.id} />
+        <CompanyNav companyId={company.id} assetSections={assetSections} />
       </div>
       {children}
     </div>

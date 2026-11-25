@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, nextDay, stockholmDayStart } from "./format";
+import { formatDateTime, formatMoney, nextDay, stockholmDayStart } from "./format";
+
+describe("formatMoney", () => {
+  it("formats SEK the Swedish way", () => {
+    expect(formatMoney(12345.5, "SEK").replace(/ | /g, " ")).toBe("12 345,50 kr");
+  });
+});
 
 describe("formatDateTime", () => {
   it("shows Swedish time in sv-SE format", () => {

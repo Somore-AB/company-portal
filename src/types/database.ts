@@ -23,7 +23,59 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_log": {
+            "asset_assignments": {
+                  Row: {
+                    "asset_id": string,"assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"notes": string | null,"return_status": Database["public"]['Enums']["asset_status"] | null,"returned_at": string | null,"returned_by": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id": string,"assigned_at"?: string,"assigned_by"?: string | null,"company_id": string,"created_at"?: string,"employee_id": string,"id"?: string,"notes"?: string | null,"return_status"?: Database["public"]['Enums']["asset_status"] | null,"returned_at"?: string | null,"returned_by"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "asset_id"?: string,"assigned_at"?: string,"assigned_by"?: string | null,"company_id"?: string,"created_at"?: string,"employee_id"?: string,"id"?: string,"notes"?: string | null,"return_status"?: Database["public"]['Enums']["asset_status"] | null,"returned_at"?: string | null,"returned_by"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "asset_assignments_asset_fkey"
+      columns: ["company_id","asset_id"]
+isOneToOne: false
+      referencedRelation: "assets"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "asset_assignments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "asset_assignments_employee_fkey"
+      columns: ["company_id","employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"assets": {
+                  Row: {
+                    "archived_at": string | null,"asset_tag": string,"asset_type": Database["public"]['Enums']["asset_type"],"brand": string | null,"company_id": string,"created_at": string,"currency": string,"details": NonNullable<Json>,"id": string,"model": string | null,"name": string,"next_inspection_date": string | null,"notes": string | null,"ownership": Database["public"]['Enums']["asset_ownership"],"purchase_cost": number | null,"purchase_date": string | null,"search_text": string | null,"serial_number": string | null,"status": Database["public"]['Enums']["asset_status"],"supplier": string | null,"updated_at": string,"warranty_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"asset_tag": string,"asset_type": Database["public"]['Enums']["asset_type"],"brand"?: string | null,"company_id": string,"created_at"?: string,"currency"?: string,"details"?: NonNullable<Json>,"id"?: string,"model"?: string | null,"name": string,"next_inspection_date"?: string | null,"notes"?: string | null,"ownership"?: Database["public"]['Enums']["asset_ownership"],"purchase_cost"?: number | null,"purchase_date"?: string | null,"search_text"?: never,"serial_number"?: string | null,"status"?: Database["public"]['Enums']["asset_status"],"supplier"?: string | null,"updated_at"?: string,"warranty_until"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"asset_tag"?: string,"asset_type"?: Database["public"]['Enums']["asset_type"],"brand"?: string | null,"company_id"?: string,"created_at"?: string,"currency"?: string,"details"?: NonNullable<Json>,"id"?: string,"model"?: string | null,"name"?: string,"next_inspection_date"?: string | null,"notes"?: string | null,"ownership"?: Database["public"]['Enums']["asset_ownership"],"purchase_cost"?: number | null,"purchase_date"?: string | null,"search_text"?: never,"serial_number"?: string | null,"status"?: Database["public"]['Enums']["asset_status"],"supplier"?: string | null,"updated_at"?: string,"warranty_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assets_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"company_id": string | null,"created_at": string,"id": string,"new_data": Json | null,"old_data": Json | null,"record_id": string | null,"table_name": string
                   }
@@ -180,7 +232,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated"
+            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -300,7 +352,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"]
+            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"]
           }
         }
 } as const

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EmployeeAssets } from "@/features/assets/components/employee-assets";
+import { listEmployeeAssignments } from "@/features/assets/queries";
 import { setEmployeeArchived } from "@/features/employees/actions";
 import { employmentStatusLabels } from "@/features/employees/labels";
 import { getEmployee } from "@/features/employees/queries";
@@ -13,7 +15,11 @@ export const metadata: Metadata = { title: "Anställd – Företagsportal" };
 export default async function EmployeePage({ params }: PageProps<"/[companyId]/employees/[employeeId]">) {
   const { companyId: rawCompanyId, employeeId: rawEmployeeId } = await params;
   const companyId = uuidParam(rawCompanyId);
-  const employee = await getEmployee(companyId, uuidParam(rawEmployeeId));
+  const employeeId = uuidParam(rawEmployeeId);
+  const [employee, assignments] = await Promise.all([
+    getEmployee(companyId, employeeId),
+    listEmployeeAssignments(companyId, employeeId),
+  ]);
   if (!employee) notFound();
 
   const basePath = `/${companyId}/employees`;
@@ -76,10 +82,7 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
         </section>
       )}
 
-      <section className="grid gap-2">
-        <h3 className="font-medium">Utrustning</h3>
-        <p className="text-sm text-muted-foreground">Utlämnad utrustning och historik visas här i en senare fas.</p>
-      </section>
+      <EmployeeAssets companyId={companyId} assignments={assignments} />
 
       <Link href={basePath} className="text-sm underline-offset-4 hover:underline">
         ← Alla anställda

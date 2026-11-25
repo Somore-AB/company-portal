@@ -11,6 +11,10 @@ export function formatDateTime(value: string | Date): string {
   return dateTimeFormat.format(new Date(value));
 }
 
+export function formatMoney(amount: number, currency: string): string {
+  return new Intl.NumberFormat("sv-SE", { style: "currency", currency }).format(amount);
+}
+
 function stockholmOffsetMinutes(at: Date): number {
   const name =
     new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "longOffset" })
