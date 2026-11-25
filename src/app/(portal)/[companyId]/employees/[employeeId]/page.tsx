@@ -7,6 +7,8 @@ import { listEmployeeAssignments } from "@/features/assets/queries";
 import { setEmployeeArchived } from "@/features/employees/actions";
 import { employmentStatusLabels } from "@/features/employees/labels";
 import { getEmployee } from "@/features/employees/queries";
+import { EmployeeLicences } from "@/features/software/components/employee-licences";
+import { listEmployeeLicences } from "@/features/software/queries";
 import { formatDateTime } from "@/lib/format";
 import { uuidParam } from "@/lib/route-params";
 
@@ -16,9 +18,10 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
   const { companyId: rawCompanyId, employeeId: rawEmployeeId } = await params;
   const companyId = uuidParam(rawCompanyId);
   const employeeId = uuidParam(rawEmployeeId);
-  const [employee, assignments] = await Promise.all([
+  const [employee, assignments, licences] = await Promise.all([
     getEmployee(companyId, employeeId),
     listEmployeeAssignments(companyId, employeeId),
+    listEmployeeLicences(companyId, employeeId),
   ]);
   if (!employee) notFound();
 
@@ -83,6 +86,7 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
       )}
 
       <EmployeeAssets companyId={companyId} assignments={assignments} />
+      <EmployeeLicences companyId={companyId} licences={licences} />
 
       <Link href={basePath} className="text-sm underline-offset-4 hover:underline">
         ← Alla anställda

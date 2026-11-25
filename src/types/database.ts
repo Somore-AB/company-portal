@@ -223,16 +223,114 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"software_assignments": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"subscription_id": string,"unassigned_at": string | null,"unassigned_by": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id": string,"created_at"?: string,"employee_id": string,"id"?: string,"subscription_id": string,"unassigned_at"?: string | null,"unassigned_by"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"company_id"?: string,"created_at"?: string,"employee_id"?: string,"id"?: string,"subscription_id"?: string,"unassigned_at"?: string | null,"unassigned_by"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "software_assignments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "software_assignments_employee_fkey"
+      columns: ["company_id","employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "software_assignments_subscription_fkey"
+      columns: ["company_id","subscription_id"]
+isOneToOne: false
+      referencedRelation: "software_subscription_seats"
+      referencedColumns: ["company_id","subscription_id"]
+    },{
+      foreignKeyName: "software_assignments_subscription_fkey"
+      columns: ["company_id","subscription_id"]
+isOneToOne: false
+      referencedRelation: "software_subscriptions"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
+                },"software_catalog": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"updated_at": string,"vendor": string | null,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"updated_at"?: string,"vendor"?: string | null,"website"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"vendor"?: string | null,"website"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"software_subscriptions": {
+                  Row: {
+                    "archived_at": string | null,"billing_period": Database["public"]['Enums']["billing_period"],"company_id": string,"cost": number | null,"created_at": string,"currency": string,"id": string,"licensing_model": Database["public"]['Enums']["licensing_model"],"notes": string | null,"owner_employee_id": string | null,"plan_name": string | null,"renewal_date": string | null,"software_id": string,"status": Database["public"]['Enums']["subscription_status"],"total_seats": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"billing_period"?: Database["public"]['Enums']["billing_period"],"company_id": string,"cost"?: number | null,"created_at"?: string,"currency"?: string,"id"?: string,"licensing_model": Database["public"]['Enums']["licensing_model"],"notes"?: string | null,"owner_employee_id"?: string | null,"plan_name"?: string | null,"renewal_date"?: string | null,"software_id": string,"status"?: Database["public"]['Enums']["subscription_status"],"total_seats"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"billing_period"?: Database["public"]['Enums']["billing_period"],"company_id"?: string,"cost"?: number | null,"created_at"?: string,"currency"?: string,"id"?: string,"licensing_model"?: Database["public"]['Enums']["licensing_model"],"notes"?: string | null,"owner_employee_id"?: string | null,"plan_name"?: string | null,"renewal_date"?: string | null,"software_id"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"total_seats"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "software_subscriptions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "software_subscriptions_owner_fkey"
+      columns: ["company_id","owner_employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "software_subscriptions_software_id_fkey"
+      columns: ["software_id"]
+isOneToOne: false
+      referencedRelation: "software_catalog"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "software_subscription_seats": {
+                  Row: {
+                    "available_seats": number | null,"company_id": string,"subscription_id": string,"total_seats": number | null,"used_seats": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "software_subscriptions_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never
           }
           Enums: {
-            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated"
+            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","billing_period": "monthly"|"yearly","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated","licensing_model": "per_seat"|"company_wide","subscription_status": "active"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -352,7 +450,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"]
+            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"billing_period": ["monthly", "yearly"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"],"licensing_model": ["per_seat", "company_wide"],"subscription_status": ["active", "cancelled"]
           }
         }
 } as const

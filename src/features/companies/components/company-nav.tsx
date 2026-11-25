@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   companyId: string;
-  // Asset sections enabled for this company (company_modules); navigation only.
+  // Sections enabled for this company (company_modules); navigation only.
   assetSections: { slug: string; label: string }[];
+  showSoftware: boolean;
 };
 
-export function CompanyNav({ companyId, assetSections }: Props) {
+export function CompanyNav({ companyId, assetSections, showSoftware }: Props) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const base = `/${companyId}`;
@@ -25,6 +26,15 @@ export function CompanyNav({ companyId, assetSections }: Props) {
       label: section.label,
       active: onAssets && searchParams.get("category") === section.slug,
     })),
+    ...(showSoftware
+      ? [
+          {
+            href: `${base}/software`,
+            label: "Programvara och licenser",
+            active: pathname.startsWith(`${base}/software`),
+          },
+        ]
+      : []),
   ];
 
   return (

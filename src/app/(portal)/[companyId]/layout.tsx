@@ -16,7 +16,11 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
     <div className="grid gap-6">
       <div className="grid gap-3">
         <h1 className="text-xl font-semibold">{company.name}</h1>
-        <CompanyNav companyId={company.id} assetSections={assetSections} />
+        <CompanyNav
+          companyId={company.id}
+          assetSections={assetSections}
+          showSoftware={company.modules.includes("software")}
+        />
       </div>
       {children}
     </div>
