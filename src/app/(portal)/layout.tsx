@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { roleLabels } from "@/features/admin-users/labels";
+import { SignOutButton } from "@/features/auth/components/sign-out-button";
+import { getCurrentAdmin, hasAnyRole } from "@/lib/auth/session";
+
+// Navigation is UX only; RLS decides what each page can load.
+export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+  const admin = await getCurrentAdmin();
+
+  if (!hasAnyRole(admin)) {
+    return (
+      <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-4 text-center">
+        <h1 className="text-xl font-semibold">Ingen behörighet</h1>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          Ditt konto har inte tilldelats något företag. Kontakta en huvudadministratör.
+        </p>
+        <SignOutButton />
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-svh">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link href="/" className="font-semibold">
+            Företagsportal
+          </Link>
+          <nav className="flex gap-4 text-sm">
+            <Link href="/" className="hover:underline">
+              Företag
+            </Link>
+            {admin.isHeadAdmin && (
+              <Link href="/admin/invite" className="hover:underline">
+                Bjud in administratör
+              </Link>
+            )}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            <span className="text-muted-foreground">
+              {admin.fullName || admin.email} ·{" "}
+              {admin.isHeadAdmin ? roleLabels.head_admin : roleLabels.company_admin}
+            </span>
+            <SignOutButton />
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+    </div>
+  );
+}
