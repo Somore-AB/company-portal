@@ -1,0 +1,52 @@
+name: Encrypted database backup
+
+# Supabase Free has no backups, so this dumps portal-prod every night and stores it
+# encrypted to the owner's public certificate. GitHub only ever stores ciphertext;
+# the private key never leaves the owner's password manager. See docs/BACKUP.md.
+on:
+  schedule:
+    - cron: "15 1 * * *" # 02:15 or 03:15 Swedish time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-db
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    # Off until production and the certificate are set up (repository variable).
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The production database URL is an environment secret, released only to main.
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dump and encrypt
+        id: dump
+        env:
+          BACKUP_DB_URL: ${{ secrets.SUPABASE_DB_URL_PROD }}
+          BACKUP_CERT: ${{ vars.BACKUP_CERT }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$BACKUP_DB_URL" ] || [ -z "$BACKUP_CERT" ]; then
+            echo "::error::Set the SUPABASE_DB_URL_PROD secret and the BACKUP_CERT variable (docs/BACKUP.md)."
+            exit 1
+          fi
+          printf '%s\n' "$BACKUP_CERT" > "$RUNNER_TEMP/backup-cert.pem"
+          archive=$(BACKUP_CERT_FILE="$RUNNER_TEMP/backup-cert.pem" BACKUP_OUT_DIR="$RUNNER_TEMP/backup" bash scripts/backup-db.sh)
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portal-backup-${{ github.run_id }}
+          path: ${{ steps.dump.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 30

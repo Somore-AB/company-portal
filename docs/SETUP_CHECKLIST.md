@@ -62,13 +62,13 @@ Vercel's Hobby terms describe it as for personal, non-commercial use. Running a 
 
 ## Before real data
 
-- **Encrypted backups.** Supabase Free has no backups. Set up a scheduled GitHub Action that runs `supabase db dump` and encrypts the dump with your public key before storing it, so GitHub only ever holds ciphertext. Keep the private key in your password manager. (To be built before go-live.)
+- **Encrypted backups.** Supabase Free has no backups. Follow `docs/BACKUP.md`: create the key pair, put the private key in your password manager, set `BACKUP_CERT`, `BACKUP_ENABLED` and `SUPABASE_DB_URL_PROD`, run the workflow once and do a restore drill.
 - Custom SMTP for `portal-prod` (step 5 above). The built-in sender allows 2 emails per hour.
 
 ## First production launch
 
 1. Merge to `main`, then run **Deploy database migrations** with target `portal-prod` from `main` and type `deploy to production`. `seed.sql` is never applied to prod. Vercel deploys the code on merge; the migration runs when you start it, so migrations must stay backward compatible (spec §9).
-2. SQL editor (prod): create the companies and their modules with the real org numbers. There is no screen for this in v1. Use `supabase/seed.sql` as the pattern, without the fixed ids.
+2. SQL editor (prod): create the companies and their modules with the real org numbers. There is no screen for this in v1. Use `supabase/seed.sql` as the pattern, without the fixed ids, including `logo_path` (`/logos/de2.png`, `/logos/tribau.png`, `/logos/somore.png`). A new company's logo is added as a file in `public/logos/` plus its `logo_path`.
 3. Supabase dashboard (prod) → Authentication → Users → **Invite user** → the first Head Admin. A profile row is created automatically.
 4. SQL editor: `insert into public.head_admins (user_id) values ('<their user id>');` Do this **before** they open the invite link, or they'll see "Ingen behörighet" until you do.
 5. The Head Admin opens the link, chooses a password (minimum 8 characters) and sets up two-step login.
