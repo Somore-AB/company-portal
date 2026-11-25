@@ -91,6 +91,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"departments": {
+                  Row: {
+                    "company_id": string,"created_at": string,"id": string,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"id"?: string,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "departments_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employees": {
+                  Row: {
+                    "archived_at": string | null,"company_id": string,"created_at": string,"department_id": string | null,"employee_number": string,"employment_status": Database["public"]['Enums']["employment_status"],"end_date": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"manager_id": string | null,"notes": string | null,"search_text": string | null,"start_date": string | null,"updated_at": string,"work_email": string | null,"work_phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"company_id": string,"created_at"?: string,"department_id"?: string | null,"employee_number": string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"manager_id"?: string | null,"notes"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"company_id"?: string,"created_at"?: string,"department_id"?: string | null,"employee_number"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"manager_id"?: string | null,"notes"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employees_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employees_department_fkey"
+      columns: ["company_id","department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "employees_manager_fkey"
+      columns: ["company_id","manager_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["company_id","id"]
+    }
+                  ]
                 },"head_admins": {
                   Row: {
                     "created_at": string,"user_id": string
@@ -128,7 +180,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications"
+            "company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -248,7 +300,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"]
+            "company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"]
           }
         }
 } as const
