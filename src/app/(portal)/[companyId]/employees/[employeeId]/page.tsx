@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HeldItems } from "@/components/held-items";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmployeeAssets } from "@/features/assets/components/employee-assets";
 import { listEmployeeAssignments } from "@/features/assets/queries";
 import { setEmployeeArchived } from "@/features/employees/actions";
 import { employmentStatusLabels } from "@/features/employees/labels";
 import { getEmployee } from "@/features/employees/queries";
+import { formatPhoneNumber } from "@/features/phones/phone-number";
+import { listEmployeePhones } from "@/features/phones/queries";
 import { EmployeeLicences } from "@/features/software/components/employee-licences";
 import { listEmployeeLicences } from "@/features/software/queries";
+import { listEmployeeVehicles } from "@/features/vehicles/queries";
 import { formatDateTime } from "@/lib/format";
 import { uuidParam } from "@/lib/route-params";
 
@@ -18,10 +22,12 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
   const { companyId: rawCompanyId, employeeId: rawEmployeeId } = await params;
   const companyId = uuidParam(rawCompanyId);
   const employeeId = uuidParam(rawEmployeeId);
-  const [employee, assignments, licences] = await Promise.all([
+  const [employee, assignments, licences, vehicles, phones] = await Promise.all([
     getEmployee(companyId, employeeId),
     listEmployeeAssignments(companyId, employeeId),
     listEmployeeLicences(companyId, employeeId),
+    listEmployeeVehicles(companyId, employeeId),
+    listEmployeePhones(companyId, employeeId),
   ]);
   if (!employee) notFound();
 
@@ -87,6 +93,26 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
 
       <EmployeeAssets companyId={companyId} assignments={assignments} />
       <EmployeeLicences companyId={companyId} licences={licences} />
+      <HeldItems
+        title="Fordon"
+        items={vehicles.map((row) => ({
+          id: row.id,
+          href: `/${companyId}/vehicles/${row.vehicle.id}`,
+          name: `${row.vehicle.registrationNumber} ${row.vehicle.make} ${row.vehicle.model ?? ""}`.trim(),
+          assignedAt: row.assignedAt,
+          returnedAt: row.returnedAt,
+        }))}
+      />
+      <HeldItems
+        title="Telefonnummer"
+        items={phones.map((row) => ({
+          id: row.id,
+          href: `/${companyId}/phones/${row.subscription.id}`,
+          name: `${formatPhoneNumber(row.subscription.phoneNumber)} (${row.subscription.operator})`,
+          assignedAt: row.assignedAt,
+          returnedAt: row.returnedAt,
+        }))}
+      />
 
       <Link href={basePath} className="text-sm underline-offset-4 hover:underline">
         ← Alla anställda

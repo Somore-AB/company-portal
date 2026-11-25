@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatMoney, nextDay, stockholmDayStart } from "./format";
+import { addDays, formatDateTime, formatMoney, nextDay, stockholmDayStart, todayInStockholm } from "./format";
+
+describe("todayInStockholm", () => {
+  it("uses the Swedish date even when UTC is still on the previous day", () => {
+    expect(todayInStockholm(new Date("2026-06-30T22:30:00Z"))).toBe("2026-07-01");
+    expect(todayInStockholm(new Date("2026-01-15T12:00:00Z"))).toBe("2026-01-15");
+  });
+
+  it("adds days across months", () => {
+    expect(addDays("2026-12-01", 60)).toBe("2027-01-30");
+  });
+});
 
 describe("formatMoney", () => {
   it("formats SEK the Swedish way", () => {

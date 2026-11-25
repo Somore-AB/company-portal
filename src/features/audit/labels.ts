@@ -12,6 +12,10 @@ export const auditTableLabels = {
   software_catalog: "Programvarukatalog",
   software_subscriptions: "Programvaruabonnemang",
   software_assignments: "Licenstilldelningar",
+  vehicles: "Fordon",
+  vehicle_assignments: "Fordonsutlämningar",
+  phone_subscriptions: "Mobilabonnemang",
+  phone_subscription_assignments: "Telefonnummer, innehavare",
 } as const;
 
 export type AuditTable = keyof typeof auditTableLabels;

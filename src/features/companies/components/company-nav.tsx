@@ -4,54 +4,44 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-type Props = {
-  companyId: string;
-  // Sections enabled for this company (company_modules); navigation only.
-  assetSections: { slug: string; label: string }[];
-  showSoftware: boolean;
+// A section is active when the path (relative to the company) starts with one of
+// its matches and, if given, the category query parameter is equal.
+export type NavSection = {
+  href: string;
+  label: string;
+  matches: { path: string; category?: string }[];
 };
 
-export function CompanyNav({ companyId, assetSections, showSoftware }: Props) {
+export function CompanyNav({ companyId, sections }: { companyId: string; sections: NavSection[] }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const category = useSearchParams().get("category");
   const base = `/${companyId}`;
-  const onAssets = pathname.startsWith(`${base}/assets`);
 
-  const items = [
-    { href: base, label: "Översikt", active: pathname === base },
-    { href: `${base}/employees`, label: "Anställda", active: pathname.startsWith(`${base}/employees`) },
-    { href: `${base}/departments`, label: "Avdelningar", active: pathname.startsWith(`${base}/departments`) },
-    ...assetSections.map((section) => ({
-      href: `${base}/assets?category=${section.slug}`,
-      label: section.label,
-      active: onAssets && searchParams.get("category") === section.slug,
-    })),
-    ...(showSoftware
-      ? [
-          {
-            href: `${base}/software`,
-            label: "Programvara och licenser",
-            active: pathname.startsWith(`${base}/software`),
-          },
-        ]
-      : []),
-  ];
+  const isActive = (section: NavSection) =>
+    section.matches.some(
+      (match) =>
+        (match.path === "" ? pathname === base : pathname.startsWith(`${base}${match.path}`)) &&
+        (match.category === undefined || match.category === category),
+    );
 
   return (
     <nav className="flex flex-wrap gap-1 border-b text-sm">
-      {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          aria-current={item.active ? "page" : undefined}
-          className={cn(
-            "-mb-px border-b-2 px-3 py-2",
-            item.active ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
+      {sections.map((section) => {
+        const active = isActive(section);
+        return (
+          <Link
+            key={section.href}
+            href={section.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2",
+              active ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {section.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
