@@ -33,7 +33,7 @@ The certificate is valid for 10 years. Before it expires, create a new pair and 
    tar -xzf backup.tar.gz   # roles.sql, schema.sql, data.sql
    ```
 
-3. Restore into a **new, empty** Supabase project in an EU region, using its Session pooler URL (Supabase's documented order). Never restore into `portal-dev` or a local stack: real employee data must not go there (spec §9). Supabase Free allows 2 active projects, so pause `portal-dev` first (paused projects don't count) and delete the temporary project after a drill.
+3. Restore into a **new, empty** Supabase project in an EU region, using its Session pooler URL (Supabase's documented order). Never restore into a local stack: real employee data must not go there (spec §9). Supabase Free allows 2 active projects, so a temporary one fits next to `portal-prod`; delete it after a drill.
 
    ```bash
    psql --single-transaction --variable ON_ERROR_STOP=1 \
