@@ -2,6 +2,7 @@ import "server-only";
 import { isAuthRetryableFetchError, type JwtPayload } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { mustChangePassword } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
 
 // Verified JWT claims for this request, or null when signed out. Never use
@@ -23,6 +24,7 @@ export async function requireSession(): Promise<JwtPayload> {
 export async function requireMfaSession(): Promise<JwtPayload> {
   const claims = await requireSession();
   if (claims.aal !== "aal2") redirect("/mfa");
+  if (mustChangePassword(claims)) redirect("/set-password");
   return claims;
 }
 

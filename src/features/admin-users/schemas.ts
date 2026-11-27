@@ -7,7 +7,7 @@ export const fullNameSchema = z
   .min(1, "Ange namn.")
   .max(200, "Namnet är för långt.");
 
-const inviteBase = {
+const accountBase = {
   email: emailSchema,
   fullName: fullNameSchema,
 };
@@ -20,12 +20,12 @@ export const rolesSchema = z.object({
     .transform((ids) => [...new Set(ids)]),
 });
 
-export const inviteSchema = z.discriminatedUnion(
+export const newAccountSchema = z.discriminatedUnion(
   "role",
   [
-    z.object({ ...inviteBase, role: z.literal("head_admin") }),
+    z.object({ ...accountBase, role: z.literal("head_admin") }),
     z.object({
-      ...inviteBase,
+      ...accountBase,
       role: z.literal("company_admin"),
       companyIds: z
         .array(z.uuid("Ogiltigt företag."))
@@ -37,4 +37,4 @@ export const inviteSchema = z.discriminatedUnion(
   { error: "Välj en roll." },
 );
 
-export type InviteInput = z.infer<typeof inviteSchema>;
+export type NewAccountInput = z.infer<typeof newAccountSchema>;

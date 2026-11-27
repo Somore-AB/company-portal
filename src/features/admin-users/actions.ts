@@ -6,20 +6,27 @@ import { z } from "zod";
 import { getCurrentAdmin, type CurrentAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { fullNameSchema, inviteSchema, rolesSchema } from "./schemas";
+import { generateTemporaryPassword } from "@/lib/temp-password";
+import { fullNameSchema, newAccountSchema, rolesSchema } from "./schemas";
 
 // Every action verifies the caller itself; the secret key, which bypasses RLS,
 // is only used after that check and only for Supabase Auth operations.
 // Role and profile rows are written with the caller's session, so RLS and the
 // database rules apply and the audit log records the caller as actor.
 
-export type InviteState = {
+export type CreateAccountState = {
   status: "idle" | "success" | "error";
   message: string | null;
   values?: { email: string; fullName: string; role: string; companyIds: string[] };
+  // Shown once to the Head Admin, who hands it over in person. Never logged or stored.
+  temporaryPassword?: string;
 };
 
-export type ActionState = { status: "idle" | "success" | "error"; message: string | null };
+export type ActionState = {
+  status: "idle" | "success" | "error";
+  message: string | null;
+  temporaryPassword?: string;
+};
 
 const error = (message: string): ActionState => ({ status: "error", message });
 const success = (message: string): ActionState => ({ status: "success", message });
@@ -48,9 +55,12 @@ async function authorizeTarget(userId: string): Promise<{ admin: CurrentAdmin } 
   return { admin };
 }
 
-export async function inviteAdmin(_prev: InviteState, formData: FormData): Promise<InviteState> {
+// Accounts are created with a temporary password instead of an emailed invite.
+// must_change_password (server-only app_metadata) keeps all data from the account
+// until the person has chosen their own password (see private.is_mfa_session).
+export async function createAccount(_prev: CreateAccountState, formData: FormData): Promise<CreateAccountState> {
   const admin = await headAdminOrNull();
-  if (!admin) return { status: "error", message: "Du saknar behörighet att bjuda in användare." };
+  if (!admin) return { status: "error", message: "Du saknar behörighet att skapa konton." };
 
   const values = {
     email: String(formData.get("email") ?? ""),
@@ -58,27 +68,29 @@ export async function inviteAdmin(_prev: InviteState, formData: FormData): Promi
     role: String(formData.get("role") ?? ""),
     companyIds: formData.getAll("companyIds").map(String),
   };
-  const parsed = inviteSchema.safeParse(values);
+  const parsed = newAccountSchema.safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Ogiltiga uppgifter.", values };
   }
   const input = parsed.data;
 
+  const temporaryPassword = generateTemporaryPassword();
   const adminClient = createAdminClient();
-  const { data: invite, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(input.email, {
-    data: { full_name: input.fullName },
+  const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+    email: input.email,
+    password: temporaryPassword,
+    email_confirm: true,
+    user_metadata: { full_name: input.fullName },
+    app_metadata: { must_change_password: true },
   });
-  if (inviteError) {
-    if (inviteError.code === "email_exists") {
+  if (createError) {
+    if (createError.code === "email_exists") {
       return { status: "error", message: "Det finns redan ett konto med den e-postadressen.", values };
     }
-    if (inviteError.status === 429) {
-      return { status: "error", message: "För många inbjudningar just nu. Försök igen senare.", values };
-    }
-    console.error("inviteUserByEmail failed", { code: inviteError.code, status: inviteError.status });
-    return { status: "error", message: "Inbjudan kunde inte skickas. Försök igen.", values };
+    console.error("createUser failed", { code: createError.code, status: createError.status });
+    return { status: "error", message: "Kontot kunde inte skapas. Försök igen.", values };
   }
-  const userId = invite.user.id;
+  const userId = created.user.id;
 
   const supabase = await createClient();
   const { error: roleError } =
@@ -89,17 +101,17 @@ export async function inviteAdmin(_prev: InviteState, formData: FormData): Promi
           .insert(input.companyIds.map((companyId) => ({ user_id: userId, company_id: companyId })));
 
   if (roleError) {
-    console.error("Granting role to invited user failed", { code: roleError.code });
-    // Don't leave an account without a role; this also invalidates the emailed link.
+    console.error("Granting role to new account failed", { code: roleError.code });
+    // Don't leave an account without a role.
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
     if (deleteError) {
-      console.error("Removing invited user after failed role grant failed", { userId, code: deleteError.code });
+      console.error("Removing new account after failed role grant failed", { userId, code: deleteError.code });
     }
-    return { status: "error", message: "Rollen kunde inte tilldelas, så inbjudan har dragits tillbaka. Försök igen.", values };
+    return { status: "error", message: "Rollen kunde inte tilldelas, så kontot togs bort igen. Försök igen.", values };
   }
 
   revalidatePath("/admin/users");
-  return { status: "success", message: `En inbjudan har skickats till ${input.email}.` };
+  return { status: "success", message: `Kontot för ${input.email} är skapat.`, temporaryPassword };
 }
 
 export async function updateRoles(userId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -227,20 +239,61 @@ export async function reactivateUser(userId: string): Promise<ActionState> {
   return success("Kontot är återaktiverat. Ge behörigheter nedan.");
 }
 
-export async function resendInvite(userId: string): Promise<ActionState> {
+// A new temporary password for someone who forgot theirs. They must choose their own
+// at the next login; until then the database gives their sessions no data.
+export async function setTemporaryPassword(userId: string): Promise<ActionState> {
+  const target = await authorizeTarget(userId);
+  if ("error" in target) return target.error;
+
+  const temporaryPassword = generateTemporaryPassword();
+  const { error: updateError } = await createAdminClient().auth.admin.updateUserById(userId, {
+    password: temporaryPassword,
+    app_metadata: { must_change_password: true },
+  });
+  if (updateError) {
+    console.error("Setting temporary password failed", { userId, code: updateError.code });
+    return error("Lösenordet kunde inte ändras. Försök igen.");
+  }
+
+  revalidatePath(`/admin/users/${userId}`);
+  return { status: "success", message: "Nytt tillfälligt lösenord:", temporaryPassword };
+}
+
+// For a lost phone: removes all two-step login methods and sets a new temporary
+// password, so only the person who receives that password in person can set up
+// two-step login again (not someone who only knows their old password).
+export async function resetTwoStepLogin(userId: string): Promise<ActionState> {
   const target = await authorizeTarget(userId);
   if ("error" in target) return target.error;
 
   const adminClient = createAdminClient();
-  const { data, error: loadError } = await adminClient.auth.admin.getUserById(userId);
-  if (loadError || !data.user.email) return error("Användaren hittades inte.");
-  if (data.user.email_confirmed_at) return error("Inbjudan är redan accepterad.");
-
-  const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(data.user.email);
-  if (inviteError) {
-    if (inviteError.status === 429) return error("För många inbjudningar just nu. Försök igen senare.");
-    console.error("Resending invite failed", { userId, code: inviteError.code, status: inviteError.status });
-    return error("Inbjudan kunde inte skickas. Försök igen.");
+  const temporaryPassword = generateTemporaryPassword();
+  const { error: passwordError } = await adminClient.auth.admin.updateUserById(userId, {
+    password: temporaryPassword,
+    app_metadata: { must_change_password: true },
+  });
+  if (passwordError) {
+    console.error("Setting temporary password before MFA reset failed", { userId, code: passwordError.code });
+    return error("Tvåstegsverifieringen kunde inte återställas. Försök igen.");
   }
-  return success(`En ny inbjudan har skickats till ${data.user.email}.`);
+
+  const { data, error: listError } = await adminClient.auth.admin.mfa.listFactors({ userId });
+  if (listError) {
+    console.error("Listing MFA factors failed", { userId, code: listError.code });
+    return error("Tvåstegsverifieringen kunde inte återställas. Försök igen.");
+  }
+  for (const factor of data.factors) {
+    const { error: deleteError } = await adminClient.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
+    if (deleteError) {
+      console.error("Deleting MFA factor failed", { userId, code: deleteError.code });
+      return error("Tvåstegsverifieringen kunde inte återställas helt. Försök igen.");
+    }
+  }
+
+  revalidatePath(`/admin/users/${userId}`);
+  return {
+    status: "success",
+    message: "Tvåstegsverifieringen är borttagen. Personen loggar in med det här tillfälliga lösenordet och ställer in den igen:",
+    temporaryPassword,
+  };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
+import { mustChangePassword } from "@/lib/auth/routes";
 import { requireHeadAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -24,9 +25,9 @@ type ProfileRow = { id: string; full_name: string; email: string; deactivated_at
 function toAdminUser(profile: ProfileRow, authUser: User | undefined, isHeadAdmin: boolean, companyIds: string[]): AdminUser {
   const status: AdminUserStatus = profile.deactivated_at
     ? "deactivated"
-    : authUser?.email_confirmed_at
-      ? "active"
-      : "invited";
+    : mustChangePassword(authUser)
+      ? "temporary_password"
+      : "active";
   return {
     id: profile.id,
     fullName: profile.full_name,

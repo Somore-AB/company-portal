@@ -41,6 +41,9 @@ export default async function PortalLayout({ children }: { children: React.React
               {admin.fullName || admin.email} ·{" "}
               {admin.isHeadAdmin ? roleLabels.head_admin : roleLabels.company_admin}
             </span>
+            <Link href="/set-password" className="text-muted-foreground underline-offset-4 hover:underline">
+              Byt lösenord
+            </Link>
             <SignOutButton />
           </div>
         </div>

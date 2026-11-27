@@ -5,7 +5,8 @@ import {
   deactivateUser,
   reactivateUser,
   renameUser,
-  resendInvite,
+  resetTwoStepLogin,
+  setTemporaryPassword,
   updateRoles,
 } from "@/features/admin-users/actions";
 import { AccountActions, RenameForm, RolesForm } from "@/features/admin-users/components/user-admin-forms";
@@ -69,7 +70,8 @@ export default async function UserPage({ params }: PageProps<"/admin/users/[user
               status={user.status}
               deactivateAction={deactivateUser.bind(null, user.id)}
               reactivateAction={reactivateUser.bind(null, user.id)}
-              resendInviteAction={resendInvite.bind(null, user.id)}
+              temporaryPasswordAction={setTemporaryPassword.bind(null, user.id)}
+              resetTwoStepAction={resetTwoStepLogin.bind(null, user.id)}
             />
           </section>
         </>

@@ -34,14 +34,12 @@ Free plan limits that matter here: 2 active projects, 500 MB database, projects 
    - Email provider on; all other providers off.
    - Minimum password length: **8** (matches `supabase/config.toml`).
 3. Authentication → Multi-Factor: **TOTP** enabled (enroll + verify).
-4. Authentication → Emails → **SMTP Settings**: custom SMTP is required. Supabase only allows editing templates with it, the default links don't reach the portal's `/auth/confirm` page, and the built-in sender allows 2 emails per hour. For example Resend (EU region) with the sending domain verified via DNS (SPF/DKIM).
-5. Authentication → Emails: paste the Swedish templates and subjects from `supabase/templates/` and `supabase/config.toml`:
-   - Templates: Invite, Reset password (recovery).
-   - Security notifications: Password changed, MFA factor enrolled, MFA factor unenrolled (enable each).
-6. Authentication → URL Configuration (after Vercel gives you the address):
-   - Site URL: the live site's URL. Invite and reset links are built from it, so set it before sending any invite.
+4. Authentication → URL Configuration (after Vercel gives you the address):
+   - Site URL: the live site's URL.
    - Redirect URLs: the live site only.
-7. Settings → API Keys: create the **publishable** (`sb_publishable_…`) and **secret** (`sb_secret_…`) keys. Do not use the legacy `anon` / `service_role` keys.
+5. Settings → API Keys: create the **publishable** (`sb_publishable_…`) and **secret** (`sb_secret_…`) keys. Do not use the legacy `anon` / `service_role` keys.
+
+**No email is sent.** Head Admins create accounts in the portal (Administration → Skapa konto) and hand over a temporary password in person; there is no SMTP, no email templates and no DNS setup. Forgotten passwords and lost phones are handled the same way (Användare → the person → Nytt tillfälligt lösenord / Återställ tvåstegsverifiering).
 
 Once (account level): Account → Access Tokens → create a token for GitHub Actions. `supabase db push` needs: `database_write`, `database_pooling_config_read`, `projects_read`, `branching_production_read`. Save it as `SUPABASE_ACCESS_TOKEN`.
 
@@ -72,8 +70,8 @@ Vercel's Hobby terms describe it as for personal, non-commercial use. Running a 
 
 1. Run **Deploy database migrations** from `main` and type `deploy to production`. `seed.sql` is never applied to prod. Vercel deploys the code on merge; the migration runs when you start it, so migrations must stay backward compatible (spec §9).
 2. SQL editor: create the companies and their modules with the real org numbers. There is no screen for this in v1. Use `supabase/seed.sql` as the pattern, without the fixed ids, including `logo_path` (`/logos/de2.png`, `/logos/tribau.png`, `/logos/somore.png`). A new company's logo is added as a file in `public/logos/` plus its `logo_path`.
-3. Authentication → Users → **Invite user** → the first Head Admin. A profile row is created automatically.
-4. SQL editor: `insert into public.head_admins (user_id) values ('<their user id>');` Do this **before** they open the invite link, or they'll see "Ingen behörighet" until you do.
-5. The Head Admin opens the link, chooses a password (minimum 8 characters) and sets up two-step login.
-6. That Head Admin invites the second Head Admin through the app (Bjud in administratör). Spec §3 requires at least two. The database refuses to remove the last one.
+3. Authentication → Users → **Add user → Create new user**: your email, a strong password from your password manager, **Auto Confirm User** ticked. A profile row is created automatically.
+4. SQL editor: `insert into public.head_admins (user_id) select id from auth.users where email = '<your email>';` and set your name: `update public.profiles set full_name = '<your name>' where email = '<your email>';`
+5. Log in on the site and set up two-step login.
+6. Create the second Head Admin in the portal (Administration → Skapa konto) and hand over the temporary password in person. Spec §3 requires at least two. The database refuses to remove the last one.
 7. Enter the rest (employees, equipment, vehicles, numbers, licences) through the site.
