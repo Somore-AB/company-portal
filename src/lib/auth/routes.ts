@@ -1,6 +1,6 @@
 // Route groups for redirects. These are UX only; the database enforces access.
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/confirm"];
+const PUBLIC_PATHS = ["/login", "/auth/confirm"];
 
 // Reachable with a password-only (aal1) session, so users can finish MFA or set a password.
 const AAL1_PATHS = ["/mfa", "/set-password"];
@@ -15,6 +15,15 @@ export function isPublicPath(pathname: string): boolean {
 
 export function isAal1Path(pathname: string): boolean {
   return matches(pathname, AAL1_PATHS);
+}
+
+// Set by a Head Admin (server-only app_metadata) on accounts with a temporary password.
+// The database also refuses all data to such sessions (private.is_mfa_session).
+export function mustChangePassword(claims: { app_metadata?: unknown } | null | undefined): boolean {
+  const metadata = claims?.app_metadata;
+  return typeof metadata === "object" && metadata !== null && "must_change_password" in metadata
+    ? (metadata as { must_change_password?: unknown }).must_change_password === true
+    : false;
 }
 
 // Only fixed destinations are allowed after MFA, so the parameter can't become an open redirect.

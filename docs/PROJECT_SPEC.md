@@ -63,6 +63,7 @@ Rules:
 ### Authentication
 - Supabase Auth, email + password, **public sign-ups disabled** in project settings.
 - Accounts are created only by a Head Admin through an invite (server action using the admin API).
+  > **Deviation (2026-11-27, decided by the owner):** no email is sent. A Head Admin creates the account in the portal with a random temporary password and hands it over in person. The account is flagged `must_change_password` (server-only `app_metadata`), and until the person chooses their own password the database returns no data to their sessions (`private.is_mfa_session`). Forgotten passwords and lost phones are handled by a Head Admin (new temporary password; reset two-step login, which also sets a new temporary password). No self-service password reset and no security-notification emails.
 - **MFA (TOTP) required** for all users. Enforced in the database: data access requires the JWT `aal` claim to equal `aal2`. Users who have only signed in (`aal1`) can reach only the MFA enrolment/verification screens.
 - Deactivating a user immediately blocks access (remove role rows + ban/delete the auth user).
 

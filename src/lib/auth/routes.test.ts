@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { isAal1Path, isPublicPath, safeNextPath } from "./routes";
+import { isAal1Path, isPublicPath, mustChangePassword, safeNextPath } from "./routes";
+
+describe("mustChangePassword", () => {
+  it("is true only for an explicit server-set flag", () => {
+    expect(mustChangePassword({ app_metadata: { must_change_password: true } })).toBe(true);
+    expect(mustChangePassword({ app_metadata: { must_change_password: false } })).toBe(false);
+    expect(mustChangePassword({ app_metadata: { must_change_password: "true" } })).toBe(false);
+    expect(mustChangePassword({ app_metadata: {} })).toBe(false);
+    expect(mustChangePassword(null)).toBe(false);
+  });
+});
 
 describe("route groups", () => {
   it("matches whole path segments only", () => {

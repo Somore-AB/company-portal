@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -52,9 +51,9 @@ export function LoginForm() {
       <Button type="submit" disabled={pending}>
         {pending ? "Loggar in…" : "Logga in"}
       </Button>
-      <Link href="/forgot-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
-        Glömt lösenordet?
-      </Link>
+      <p className="text-center text-sm text-muted-foreground">
+        Glömt lösenordet eller tappat bort telefonen? Kontakta en huvudadministratör.
+      </p>
     </form>
   );
 }

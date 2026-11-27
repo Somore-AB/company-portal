@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { FormError } from "@/features/auth/components/form-error";
 import type { ActionState } from "../actions";
 import { roleLabels, type AdminUserStatus } from "../labels";
+import { TemporaryPassword } from "./temporary-password";
 
 // Actions arrive already bound to the user id by the server component: an action
 // bound in client code doesn't work for forms submitted before JavaScript has loaded.
@@ -19,9 +20,12 @@ function Result({ state }: { state: ActionState }) {
   if (state.status === "error") return <FormError message={state.message} />;
   if (state.status === "success") {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {state.message}
-      </p>
+      <div className="grid gap-2">
+        <p role="status" className="text-sm text-muted-foreground">
+          {state.message}
+        </p>
+        {state.temporaryPassword && <TemporaryPassword password={state.temporaryPassword} />}
+      </div>
     );
   }
   return null;
@@ -83,23 +87,57 @@ type AccountProps = {
   status: AdminUserStatus;
   deactivateAction: ButtonAction;
   reactivateAction: ButtonAction;
-  resendInviteAction: ButtonAction;
+  temporaryPasswordAction: ButtonAction;
+  resetTwoStepAction: ButtonAction;
 };
 
-export function AccountActions({ name, status, deactivateAction, reactivateAction, resendInviteAction }: AccountProps) {
+export function AccountActions({
+  name,
+  status,
+  deactivateAction,
+  reactivateAction,
+  temporaryPasswordAction,
+  resetTwoStepAction,
+}: AccountProps) {
   const [deactivateState, deactivate, deactivating] = useActionState(deactivateAction, idle);
   const [reactivateState, reactivate, reactivating] = useActionState(reactivateAction, idle);
-  const [inviteState, resend, resending] = useActionState(resendInviteAction, idle);
+  const [passwordState, newPassword, settingPassword] = useActionState(temporaryPasswordAction, idle);
+  const [twoStepState, resetTwoStep, resettingTwoStep] = useActionState(resetTwoStepAction, idle);
 
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap gap-2">
-        {status === "invited" && (
-          <form action={resend}>
-            <Button type="submit" variant="outline" disabled={resending}>
-              Skicka inbjudan igen
-            </Button>
-          </form>
+        {status !== "deactivated" && (
+          <>
+            <form
+              action={newPassword}
+              onSubmit={(event) => {
+                if (!window.confirm(`Ge ${name} ett nytt tillfälligt lösenord? Det nuvarande slutar fungera.`)) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <Button type="submit" variant="outline" disabled={settingPassword}>
+                Nytt tillfälligt lösenord
+              </Button>
+            </form>
+            <form
+              action={resetTwoStep}
+              onSubmit={(event) => {
+                if (
+                  !window.confirm(
+                    `Återställ tvåstegsverifiering för ${name}? Personen får också ett nytt tillfälligt lösenord.`,
+                  )
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <Button type="submit" variant="outline" disabled={resettingTwoStep}>
+                Återställ tvåstegsverifiering
+              </Button>
+            </form>
+          </>
         )}
         {status === "deactivated" ? (
           <form action={reactivate}>
@@ -124,7 +162,8 @@ export function AccountActions({ name, status, deactivateAction, reactivateActio
       </div>
       <Result state={deactivateState} />
       <Result state={reactivateState} />
-      <Result state={inviteState} />
+      <Result state={passwordState} />
+      <Result state={twoStepState} />
     </div>
   );
 }

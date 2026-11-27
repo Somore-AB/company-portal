@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAal1Path, isPublicPath } from "@/lib/auth/routes";
+import { isAal1Path, isPublicPath, mustChangePassword } from "@/lib/auth/routes";
 import { buildCsp, createNonce } from "@/lib/csp";
 import { getPublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
@@ -44,6 +44,8 @@ export async function proxy(request: NextRequest) {
     if (!isPublicPath(pathname)) redirectTo = "/login";
   } else if (aal !== "aal2") {
     if (!isPublicPath(pathname) && !isAal1Path(pathname)) redirectTo = "/mfa";
+  } else if (mustChangePassword(data.claims)) {
+    if (pathname !== "/set-password") redirectTo = "/set-password";
   } else if (pathname === "/login") {
     redirectTo = "/";
   }
