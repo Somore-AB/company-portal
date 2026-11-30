@@ -275,6 +275,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"responsibilities": {
+                  Row: {
+                    "area": Database["public"]['Enums']["responsibility_area"],"company_id": string,"created_at": string,"custom_name": string | null,"id": string,"notes": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": Database["public"]['Enums']["responsibility_area"],"company_id": string,"created_at"?: string,"custom_name"?: string | null,"id"?: string,"notes"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "area"?: Database["public"]['Enums']["responsibility_area"],"company_id"?: string,"created_at"?: string,"custom_name"?: string | null,"id"?: string,"notes"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "responsibilities_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "responsibilities_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"software_assignments": {
                   Row: {
                     "assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"subscription_id": string,"unassigned_at": string | null,"unassigned_by": string | null,"updated_at": string
@@ -431,10 +457,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            [_ in never]: never
+            "company_responsibilities":
+{ Args: { "p_company_id": string }; Returns: {
+              "area": Database["public"]['Enums']["responsibility_area"],"custom_name": string,"email": string,"full_name": string,"has_access": boolean,"id": string,"notes": string,"user_id": string
+            }[]
+                           }
           }
           Enums: {
-            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","billing_period": "monthly"|"yearly","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated","fuel_type": "petrol"|"diesel"|"electric"|"hybrid"|"plugin_hybrid"|"gas"|"other","licensing_model": "per_seat"|"company_wide","sim_type": "sim"|"esim","subscription_status": "active"|"cancelled"
+            "asset_ownership": "owned"|"leased"|"private","asset_status": "in_stock"|"assigned"|"in_repair"|"lost"|"retired","asset_type": "computer"|"monitor"|"phone"|"tablet"|"accessory"|"tool"|"measuring_instrument"|"safety_equipment"|"key"|"access_card"|"workwear"|"other","billing_period": "monthly"|"yearly","company_module": "vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications","employment_status": "active"|"on_leave"|"terminated","fuel_type": "petrol"|"diesel"|"electric"|"hybrid"|"plugin_hybrid"|"gas"|"other","licensing_model": "per_seat"|"company_wide","responsibility_area": "employees"|"vehicles"|"it_equipment"|"phones"|"software"|"keys"|"access_cards"|"tools"|"qualifications"|"other","sim_type": "sim"|"esim","subscription_status": "active"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -554,7 +584,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"billing_period": ["monthly", "yearly"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"],"fuel_type": ["petrol", "diesel", "electric", "hybrid", "plugin_hybrid", "gas", "other"],"licensing_model": ["per_seat", "company_wide"],"sim_type": ["sim", "esim"],"subscription_status": ["active", "cancelled"]
+            "asset_ownership": ["owned", "leased", "private"],"asset_status": ["in_stock", "assigned", "in_repair", "lost", "retired"],"asset_type": ["computer", "monitor", "phone", "tablet", "accessory", "tool", "measuring_instrument", "safety_equipment", "key", "access_card", "workwear", "other"],"billing_period": ["monthly", "yearly"],"company_module": ["vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications"],"employment_status": ["active", "on_leave", "terminated"],"fuel_type": ["petrol", "diesel", "electric", "hybrid", "plugin_hybrid", "gas", "other"],"licensing_model": ["per_seat", "company_wide"],"responsibility_area": ["employees", "vehicles", "it_equipment", "phones", "software", "keys", "access_cards", "tools", "qualifications", "other"],"sim_type": ["sim", "esim"],"subscription_status": ["active", "cancelled"]
           }
         }
 } as const
