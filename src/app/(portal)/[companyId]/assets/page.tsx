@@ -9,6 +9,7 @@ import { assetStatusLabels, assetTypeLabels } from "@/features/assets/labels";
 import { ASSETS_PAGE_SIZE, listAssets } from "@/features/assets/queries";
 import { assetListQuerySchema, type AssetListQuery } from "@/features/assets/schemas";
 import { getCompany } from "@/features/companies/queries";
+import { ManagedBy } from "@/features/responsibilities/components/managed-by";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Utrustning – Företagsportal" };
@@ -43,8 +44,9 @@ export default async function AssetsPage({ params, searchParams }: PageProps<"/[
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{section?.label ?? "Utrustning"}</h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="mr-auto text-lg font-semibold">{section?.label ?? "Utrustning"}</h2>
+        {section?.module && <ManagedBy companyId={companyId} area={section.module} />}
         <Link href={newHref} className={buttonVariants()}>
           Ny utrustning
         </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { updateCompanyModules } from "@/features/companies/actions";
 import { CompanyModulesForm } from "@/features/companies/components/company-modules-form";
 import { listCompaniesWithModules } from "@/features/companies/queries";
+import { getResponsibilities } from "@/features/responsibilities/queries";
 import { requireHeadAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Företag och moduler – Företagsportal" };
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Företag och moduler – Företagspo
 export default async function CompaniesAdminPage() {
   await requireHeadAdmin();
   const companies = await listCompaniesWithModules();
+  const responsibilities = await Promise.all(companies.map((company) => getResponsibilities(company.id)));
 
   return (
     <div className="grid gap-4">
@@ -18,10 +20,11 @@ export default async function CompaniesAdminPage() {
         modul stängs av.
       </p>
       <div className="grid max-w-2xl gap-4">
-        {companies.map((company) => (
+        {companies.map((company, index) => (
           <CompanyModulesForm
             key={company.id}
             company={company}
+            responsibilities={responsibilities[index] ?? []}
             action={updateCompanyModules.bind(null, company.id)}
           />
         ))}

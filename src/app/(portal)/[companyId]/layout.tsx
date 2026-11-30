@@ -34,6 +34,7 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
     ...(has("software")
       ? [{ href: `${base}/software`, label: "Programvara och licenser", matches: [{ path: "/software" }] }]
       : []),
+    { href: `${base}/responsibilities`, label: "Ansvariga", matches: [{ path: "/responsibilities" }] },
   ];
 
   return (

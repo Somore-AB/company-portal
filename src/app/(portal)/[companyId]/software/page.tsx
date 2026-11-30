@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { billingPeriodSuffix, licensingModelLabels, subscriptionStatusLabels } from "@/features/software/labels";
 import { listSubscriptions } from "@/features/software/queries";
 import { formatMoney } from "@/lib/format";
+import { ManagedBy } from "@/features/responsibilities/components/managed-by";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Programvara och licenser – Företagsportal" };
@@ -17,8 +18,9 @@ export default async function SoftwarePage({ params, searchParams }: PageProps<"
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Programvara och licenser</h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="mr-auto text-lg font-semibold">Programvara och licenser</h2>
+        <ManagedBy companyId={companyId} area="software" />
         <Link href={`${basePath}/new`} className={buttonVariants()}>
           Nytt abonnemang
         </Link>
