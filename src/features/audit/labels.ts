@@ -16,6 +16,7 @@ export const auditTableLabels = {
   vehicle_assignments: "Fordonsutlämningar",
   phone_subscriptions: "Mobilabonnemang",
   phone_subscription_assignments: "Telefonnummer, innehavare",
+  responsibilities: "Ansvariga",
 } as const;
 
 export type AuditTable = keyof typeof auditTableLabels;

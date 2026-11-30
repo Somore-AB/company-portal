@@ -6,6 +6,7 @@ import { EmployeeFilters } from "@/features/employees/components/employee-filter
 import { employmentStatusLabels } from "@/features/employees/labels";
 import { EMPLOYEES_PAGE_SIZE, listDepartments, listEmployees } from "@/features/employees/queries";
 import { employeeListQuerySchema, type EmployeeListQuery } from "@/features/employees/schemas";
+import { ManagedBy } from "@/features/responsibilities/components/managed-by";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Anställda – Företagsportal" };
@@ -34,8 +35,9 @@ export default async function EmployeesPage({ params, searchParams }: PageProps<
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Anställda</h2>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="mr-auto text-lg font-semibold">Anställda</h2>
+        <ManagedBy companyId={companyId} area="employees" />
         <Link href={`${basePath}/new`} className={buttonVariants()}>
           Ny anställd
         </Link>
