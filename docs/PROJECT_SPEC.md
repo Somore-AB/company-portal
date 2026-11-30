@@ -220,6 +220,15 @@ Available seats are **computed** (view or query), never stored.
 |---|---|
 | `audit_log` | company_id, actor_id, action (`insert`, `update`, `delete`), table_name, record_id, old_data, new_data, created_at |
 
+### Responsibilities (added after v1)
+Who handles each area of a company, so a new manager knows whom to ask.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `responsibilities` | company_id, area (`employees`, the module values, `other`), custom_name (required for and only for `other`, e.g. "Hemsida"), user_id → profiles, notes | One admin per area: unique (company_id, area, lower(custom_name)). The admin must be a Head Admin or a Company Admin of that company when set (trigger); losing access later is flagged in the UI, not deleted. Read: anyone with company access. Write: Head Admin |
+
+Company Admins can't read other admins' profiles, so names and emails are read through `public.company_responsibilities(company_id)` (security definer). It checks `private.can_access_company` and returns only the responsible admins' name and email. Shown as "Hanteras av" on the company's section pages and on Admin → Företag och moduler.
+
 ### Later phases (do not build in v1)
 `qualifications` (certificates with expiry), `documents` (+ Storage), `onboarding_checklists`, `vehicle_service_records`, `notifications`.
 
