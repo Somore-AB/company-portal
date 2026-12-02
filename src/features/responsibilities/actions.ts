@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { CompanyModule } from "@/features/companies/labels";
-import type { ResponsibilityArea } from "./labels";
-import { type Cell, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
+import { fixedAreaLabels, type ResponsibilityArea } from "./labels";
+import { areaLabelSchema, type Cell, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
 // One form per row of the area × company table. Bound areas and names come back
 // from the client, so they are validated like any other input. RLS lets only Head
@@ -97,11 +97,20 @@ export async function saveFixedArea(area: string, _prev: ResponsibilityState, fo
   if (refused) return refused;
   const values = formValues(formData);
   const parsedArea = fixedAreaSchema.safeParse(area);
+  const label = areaLabelSchema.safeParse(values.name ?? "");
   const cells = cellsSchema.safeParse(readCells(formData));
   if (!parsedArea.success) return { status: "error", message: "Ogiltig förfrågan.", values };
+  if (!label.success) return { status: "error", message: label.error.issues[0]?.message ?? null, values };
   if (!cells.success) return { status: "error", message: cells.error.issues[0]?.message ?? null, values };
 
   const supabase = await createClient();
+  // The built-in name (or an empty field) means no custom name is stored.
+  const labelError =
+    label.data === null || label.data === fixedAreaLabels[parsedArea.data]
+      ? (await supabase.from("area_labels").delete().eq("area", parsedArea.data)).error
+      : (await supabase.from("area_labels").upsert({ area: parsedArea.data, label: label.data }, { onConflict: "area" })).error;
+  if (labelError) return { status: "error", message: dbErrorMessage(labelError), values };
+
   const { data: existing, error: readError } = await loadArea(supabase, parsedArea.data);
   if (readError) return { status: "error", message: dbErrorMessage(readError), values };
 

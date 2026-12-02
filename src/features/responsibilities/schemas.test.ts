@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isAreaEnabled } from "./labels";
-import { cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
+import { areaLabelSchema, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
 const companyA = "20000000-0000-4000-8000-00000000000a";
 const companyB = "20000000-0000-4000-8000-00000000000b";
@@ -48,6 +48,14 @@ describe("readCells + cellsSchema", () => {
 
   it("limits notes to 500 characters", () => {
     expect(cellsSchema.safeParse(readCells(form([[`user_${companyA}`, userId], [`notes_${companyA}`, "a".repeat(501)]]))).success).toBe(false);
+  });
+});
+
+describe("areaLabelSchema", () => {
+  it("trims, treats empty as the built-in name and limits the length", () => {
+    expect(areaLabelSchema.parse(" Datorer ")).toBe("Datorer");
+    expect(areaLabelSchema.parse("   ")).toBeNull();
+    expect(areaLabelSchema.safeParse("a".repeat(101)).error?.issues[0]?.message).toBe("Namnet får vara högst 100 tecken.");
   });
 });
 

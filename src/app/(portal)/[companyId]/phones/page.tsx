@@ -7,6 +7,7 @@ import { listPhoneSubscriptions } from "@/features/phones/queries";
 import { subscriptionStatusLabels } from "@/features/software/labels";
 import { formatMoney } from "@/lib/format";
 import { ManagedBy } from "@/features/responsibilities/components/managed-by";
+import { getAreaLabels } from "@/features/responsibilities/queries";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Telefoni – Företagsportal" };
@@ -17,10 +18,11 @@ export default async function PhonesPage({ params, searchParams }: PageProps<"/[
   const phones = await listPhoneSubscriptions(companyId, archived);
   const basePath = `/${companyId}/phones`;
 
+  const labels = await getAreaLabels();
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="mr-auto text-lg font-semibold">Telefoni</h2>
+        <h2 className="mr-auto text-lg font-semibold">{labels.phones}</h2>
         <ManagedBy companyId={companyId} area="phones" />
         <Link href={`${basePath}/new`} className={buttonVariants()}>
           Nytt abonnemang

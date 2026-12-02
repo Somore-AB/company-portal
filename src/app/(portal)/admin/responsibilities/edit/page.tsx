@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { addCustomArea, saveCustomArea, saveFixedArea } from "@/features/responsibilities/actions";
 import { AreaRowForm, type AreaCell } from "@/features/responsibilities/components/area-row-form";
+import { fixedAreaLabels } from "@/features/responsibilities/labels";
 import { getResponsibilityMatrix, listCandidatesByCompany, type MatrixCell } from "@/features/responsibilities/queries";
 import { requireHeadAdmin } from "@/lib/auth/session";
 
@@ -25,6 +26,10 @@ export default async function EditResponsibilitiesPage() {
               Fordon, Verktyg och de andra modulerna är det samma sak som modulen, alltså fliken i företaget.
             </li>
             <li>Ett eget område (t.ex. Hemsida) behöver en ansvarig i varje företag där det är bockat.</li>
+            <li>
+              Byt namn i fältet längst till vänster. Namnet gäller i alla företag, även på fliken. Töm fältet för att
+              få tillbaka standardnamnet.
+            </li>
             <li>Du kan välja huvudadministratörer och företagets egna administratörer. Spara en rad i taget.</li>
           </ul>
         </div>
@@ -48,7 +53,8 @@ export default async function EditResponsibilitiesPage() {
             row.kind === "fixed" ? (
               <AreaRowForm
                 key={row.key}
-                label={row.label}
+                name={row.label}
+                defaultName={fixedAreaLabels[row.area]}
                 cells={row.cells.map(withCandidates)}
                 action={saveFixedArea.bind(null, row.area)}
                 emptyLabel="Ingen ansvarig"
@@ -56,7 +62,7 @@ export default async function EditResponsibilitiesPage() {
             ) : (
               <AreaRowForm
                 key={row.key}
-                customName={row.name}
+                name={row.name}
                 cells={row.cells.map(withCandidates)}
                 action={saveCustomArea.bind(null, row.name)}
                 emptyLabel="Ingen ansvarig"
