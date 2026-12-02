@@ -42,24 +42,30 @@ export const getResponsibilities = cache(async (companyId: string): Promise<Resp
     .sort((a, b) => collator.compare(a.customName ?? "", b.customName ?? ""));
 });
 
-// Admins who may be made responsible: active Head Admins and the company's own
-// Company Admins. Head Admin only, since it reads other admins' profiles.
-export async function listCandidates(companyId: string): Promise<Candidate[]> {
+// Admins who may be made responsible, per company: active Head Admins plus that
+// company's own Company Admins. Head Admin only, since it reads other admins' profiles.
+export async function listCandidatesByCompany(companyIds: readonly string[]): Promise<Map<string, Candidate[]>> {
   await requireHeadAdmin();
   const supabase = await createClient();
 
   const [profiles, heads, companyAdmins] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email").is("deactivated_at", null),
     supabase.from("head_admins").select("user_id"),
-    supabase.from("company_admins").select("user_id").eq("company_id", companyId),
+    supabase.from("company_admins").select("user_id, company_id"),
   ]);
   if (profiles.error) throw new Error(`Failed to list profiles: ${profiles.error.message}`);
   if (heads.error) throw new Error(`Failed to list head admins: ${heads.error.message}`);
   if (companyAdmins.error) throw new Error(`Failed to list company admins: ${companyAdmins.error.message}`);
 
-  const eligible = new Set([...heads.data, ...companyAdmins.data].map((row) => row.user_id));
-  return profiles.data
-    .filter((profile) => eligible.has(profile.id))
+  const headIds = new Set(heads.data.map((row) => row.user_id));
+  const active = profiles.data
     .map((profile) => ({ id: profile.id, name: profile.full_name || profile.email }))
     .sort((a, b) => collator.compare(a.name, b.name));
+
+  return new Map(
+    companyIds.map((companyId) => {
+      const own = new Set(companyAdmins.data.filter((row) => row.company_id === companyId).map((row) => row.user_id));
+      return [companyId, active.filter((candidate) => headIds.has(candidate.id) || own.has(candidate.id))];
+    }),
+  );
 }

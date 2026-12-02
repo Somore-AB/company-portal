@@ -33,9 +33,7 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
     ...(has("vehicles") ? [{ href: `${base}/vehicles`, label: "Fordon", matches: [{ path: "/vehicles" }] }] : []),
     ...(has("software")
       ? [{ href: `${base}/software`, label: "Programvara och licenser", matches: [{ path: "/software" }] }]
-      : []),
-    { href: `${base}/responsibilities`, label: "Ansvariga", matches: [{ path: "/responsibilities" }] },
-  ];
+      : []),  ];
 
   return (
     <div className="grid gap-6">
