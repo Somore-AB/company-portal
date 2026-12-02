@@ -15,12 +15,14 @@ const idle: ModulesState = { status: "idle", message: null };
 type Props = {
   company: { id: string; name: string; modules: CompanyModule[] };
   responsibilities: Responsibility[];
+  // Module names as renamed by a Head Admin (falls back to the built-in names).
+  labels: Record<CompanyModule, string>;
   // Bound in the server component: an action bound in client code doesn't work
   // for forms submitted before JavaScript has loaded.
   action: (prev: ModulesState, formData: FormData) => Promise<ModulesState>;
 };
 
-export function CompanyModulesForm({ company, responsibilities, action }: Props) {
+export function CompanyModulesForm({ company, responsibilities, labels, action }: Props) {
   const [state, formAction, pending] = useActionState(action, idle);
 
   return (
@@ -38,7 +40,7 @@ export function CompanyModulesForm({ company, responsibilities, action }: Props)
             <li key={module} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <Label className="font-normal">
                 <input type="checkbox" name="modules" value={module} defaultChecked={company.modules.includes(module)} />
-                {moduleLabels[module]}
+                {labels[module]}
               </Label>
               <span className="text-sm text-muted-foreground">
                 Hanteras av {responsible ? <ResponsibleName responsibility={responsible} /> : "ingen ansvarig"}

@@ -2,21 +2,25 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CompanyModule } from "@/features/companies/labels";
 import { getCurrentAdmin } from "@/lib/auth/session";
-import { fixedAreaLabels, fixedAreas, isAreaEnabled } from "../labels";
-import { getResponsibilities, type Responsibility } from "../queries";
+import { fixedAreas, isAreaEnabled } from "../labels";
+import { getAreaLabels, getResponsibilities, type Responsibility } from "../queries";
 import { ResponsibleName } from "./responsible-name";
 
 // Read-only "who handles what" for one company, for the company overview.
 // Editing happens only in Administration → Ansvariga.
 export async function ResponsibilityList({ companyId, modules }: { companyId: string; modules: readonly CompanyModule[] }) {
-  const [responsibilities, admin] = await Promise.all([getResponsibilities(companyId), getCurrentAdmin()]);
+  const [responsibilities, admin, labels] = await Promise.all([
+    getResponsibilities(companyId),
+    getCurrentAdmin(),
+    getAreaLabels(),
+  ]);
 
   const rows: { key: string; label: string; current: Responsibility | null }[] = [
     ...fixedAreas
       .filter((area) => isAreaEnabled(area, modules))
       .map((area) => ({
         key: area,
-        label: fixedAreaLabels[area],
+        label: labels[area],
         current: responsibilities.find((row) => row.area === area) ?? null,
       })),
     ...responsibilities

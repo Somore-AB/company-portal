@@ -10,6 +10,7 @@ import { ASSETS_PAGE_SIZE, listAssets } from "@/features/assets/queries";
 import { assetListQuerySchema, type AssetListQuery } from "@/features/assets/schemas";
 import { getCompany } from "@/features/companies/queries";
 import { ManagedBy } from "@/features/responsibilities/components/managed-by";
+import { getAreaLabels } from "@/features/responsibilities/queries";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Utrustning – Företagsportal" };
@@ -42,10 +43,11 @@ export default async function AssetsPage({ params, searchParams }: PageProps<"/[
   const pageCount = Math.max(1, Math.ceil(total / ASSETS_PAGE_SIZE));
   const newHref = section ? `${basePath}/new?category=${section.slug}` : `${basePath}/new`;
 
+  const labels = await getAreaLabels();
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="mr-auto text-lg font-semibold">{section?.label ?? "Utrustning"}</h2>
+        <h2 className="mr-auto text-lg font-semibold">{section?.module ? labels[section.module] : (section?.label ?? "Utrustning")}</h2>
         {section?.module && <ManagedBy companyId={companyId} area={section.module} />}
         <Link href={newHref} className={buttonVariants()}>
           Ny utrustning

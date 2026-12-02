@@ -19,6 +19,21 @@ export type Responsibility = {
 
 export type Candidate = { id: string; name: string };
 
+export type AreaLabels = Record<FixedArea, string>;
+
+// Display names for the fixed areas: a Head Admin's own name (area_labels) or the
+// built-in one. Readable by any signed-in admin; cached per request.
+export const getAreaLabels = cache(async (): Promise<AreaLabels> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("area_labels").select("area, label");
+  if (error) throw new Error(`Failed to load area names: ${error.message}`);
+  const labels: AreaLabels = { ...fixedAreaLabels };
+  for (const row of data) {
+    if (row.area !== "other") labels[row.area] = row.label;
+  }
+  return labels;
+});
+
 const collator = new Intl.Collator("sv");
 
 // Through company_responsibilities(): Company Admins can't read other admins'
@@ -93,14 +108,14 @@ const nameKey = (name: string) => name.toLocaleLowerCase("sv");
 // the database; the same name forms one table row.
 export async function getResponsibilityMatrix(): Promise<{ companies: { id: string; name: string }[]; rows: MatrixRow[] }> {
   await requireHeadAdmin();
-  const companies = await listCompaniesWithModules();
+  const [companies, labels] = await Promise.all([listCompaniesWithModules(), getAreaLabels()]);
   const perCompany = await Promise.all(companies.map((company) => getResponsibilities(company.id)));
 
   const fixedRows: MatrixRow[] = fixedAreas.map((area) => ({
     kind: "fixed",
     area,
     key: area,
-    label: fixedAreaLabels[area],
+    label: labels[area],
     cells: companies.map((company, index) => ({
       companyId: company.id,
       companyName: company.name,

@@ -5,6 +5,9 @@ const emptyToNull = (value: string) => (value === "" ? null : value);
 
 export const fixedAreaSchema = z.enum(fixedAreas as [FixedArea, ...FixedArea[]]);
 
+// A module area's own name; empty means the built-in name.
+export const areaLabelSchema = z.string().trim().max(100, "Namnet får vara högst 100 tecken.").transform(emptyToNull);
+
 export const customNameSchema = z
   .string()
   .trim()

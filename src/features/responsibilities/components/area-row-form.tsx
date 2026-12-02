@@ -23,9 +23,10 @@ export type AreaCell = {
 };
 
 type Props = {
-  // A fixed area shows its label; a custom area has an editable name.
-  label?: string;
-  customName?: string;
+  // The area's current name; omitted for the "add a new area" row.
+  name?: string;
+  // Built-in name of a module area: shown as a hint, and used again if the field is emptied.
+  defaultName?: string;
   cells: AreaCell[];
   action: FormAction;
   emptyLabel: string;
@@ -34,25 +35,24 @@ type Props = {
 
 const idle: ResponsibilityState = { status: "idle", message: null };
 
-export function AreaRowForm({ label, customName, cells, action, emptyLabel, submitLabel = "Spara" }: Props) {
+export function AreaRowForm({ name, defaultName, cells, action, emptyLabel, submitLabel = "Spara" }: Props) {
   const [state, formAction, pending] = useActionState(action, idle);
   const values = state.values;
-  const areaName = label ?? customName ?? "nytt område";
+  const areaName = name ?? "nytt område";
 
   return (
     <form action={formAction} className="grid gap-2 border-b py-3 last:border-b-0">
       <div className="flex items-start gap-3">
-        <div className="w-44 shrink-0 pt-1.5">
-          {label !== undefined ? (
-            <span className="text-sm font-medium">{label}</span>
-          ) : (
-            <Input
-              name="name"
-              aria-label="Område"
-              placeholder="Område, t.ex. Hemsida"
-              defaultValue={values?.name ?? customName ?? ""}
-              maxLength={100}
-            />
+        <div className="grid w-44 shrink-0 gap-1">
+          <Input
+            name="name"
+            aria-label="Område"
+            placeholder={defaultName ?? "Område, t.ex. Hemsida"}
+            defaultValue={values?.name ?? name ?? ""}
+            maxLength={100}
+          />
+          {defaultName !== undefined && defaultName !== name && (
+            <span className="text-xs text-muted-foreground">Standard: {defaultName}</span>
           )}
         </div>
         {cells.map((cell) => (

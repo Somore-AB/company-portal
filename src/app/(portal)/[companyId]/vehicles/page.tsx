@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { vehicleStatusLabels } from "@/features/vehicles/labels";
 import { listVehicles } from "@/features/vehicles/queries";
 import { ManagedBy } from "@/features/responsibilities/components/managed-by";
+import { getAreaLabels } from "@/features/responsibilities/queries";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Fordon – Företagsportal" };
@@ -19,10 +20,11 @@ export default async function VehiclesPage({ params, searchParams }: PageProps<"
   const vehicles = await listVehicles(companyId, { q, archived });
   const basePath = `/${companyId}/vehicles`;
 
+  const labels = await getAreaLabels();
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="mr-auto text-lg font-semibold">Fordon</h2>
+        <h2 className="mr-auto text-lg font-semibold">{labels.vehicles}</h2>
         <ManagedBy companyId={companyId} area="vehicles" />
         <Link href={`${basePath}/new`} className={buttonVariants()}>
           Nytt fordon
