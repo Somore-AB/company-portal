@@ -22,13 +22,22 @@ describe("fixedAreaSchema", () => {
 });
 
 describe("readCells + cellsSchema", () => {
-  it("reads one cell per company; an empty choice means nobody", () => {
+  it("reads one cell per company; an empty choice means nobody; Visa only when ticked", () => {
     const cells = cellsSchema.parse(
-      readCells(form([["name", "Hemsida"], [`user_${companyA}`, userId], [`notes_${companyA}`, " Domän "], [`user_${companyB}`, ""], [`notes_${companyB}`, ""]])),
+      readCells(
+        form([
+          ["name", "Hemsida"],
+          [`show_${companyA}`, "1"],
+          [`user_${companyA}`, userId],
+          [`notes_${companyA}`, " Domän "],
+          [`user_${companyB}`, ""],
+          [`notes_${companyB}`, ""],
+        ]),
+      ),
     );
     expect(cells).toEqual([
-      { companyId: companyA, userId, notes: "Domän" },
-      { companyId: companyB, userId: null, notes: null },
+      { companyId: companyA, show: true, userId, notes: "Domän" },
+      { companyId: companyB, show: false, userId: null, notes: null },
     ]);
   });
 

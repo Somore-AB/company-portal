@@ -12,14 +12,21 @@ import type { Candidate, Responsibility } from "../queries";
 // client code doesn't work for forms submitted before JavaScript has loaded.
 type FormAction = (prev: ResponsibilityState, formData: FormData) => Promise<ResponsibilityState>;
 
-export type AreaCell = { companyId: string; companyName: string; current: Responsibility | null; candidates: Candidate[] };
+// shown = "Visa" is ticked; locked = always shown (Anställda), so the box can't be changed.
+export type AreaCell = {
+  companyId: string;
+  companyName: string;
+  current: Responsibility | null;
+  shown: boolean;
+  locked: boolean;
+  candidates: Candidate[];
+};
 
 type Props = {
   // A fixed area shows its label; a custom area has an editable name.
   label?: string;
   customName?: string;
-  // null = the company doesn't have this module, so there is nothing to choose.
-  cells: (AreaCell | null)[];
+  cells: AreaCell[];
   action: FormAction;
   emptyLabel: string;
   submitLabel?: string;
@@ -48,15 +55,9 @@ export function AreaRowForm({ label, customName, cells, action, emptyLabel, subm
             />
           )}
         </div>
-        {cells.map((cell, index) =>
-          cell === null ? (
-            <div key={index} className="min-w-40 flex-1 pt-1.5 text-sm text-muted-foreground">
-              –
-            </div>
-          ) : (
-            <Cell key={cell.companyId} cell={cell} values={values} emptyLabel={emptyLabel} areaName={areaName} />
-          ),
-        )}
+        {cells.map((cell) => (
+          <Cell key={cell.companyId} cell={cell} values={values} emptyLabel={emptyLabel} areaName={areaName} />
+        ))}
         <Button type="submit" variant="outline" disabled={pending} className="w-24 shrink-0">
           {submitLabel}
         </Button>
@@ -82,15 +83,28 @@ function Cell({
   emptyLabel: string;
   areaName: string;
 }) {
-  const { companyId, companyName, current, candidates } = cell;
+  const { companyId, companyName, current, candidates, shown, locked } = cell;
   // Keep someone who lost access selectable, so the form shows who is set today.
   const options =
     current && !candidates.some((candidate) => candidate.id === current.userId)
       ? [...candidates, { id: current.userId, name: `${current.name} (har inte längre åtkomst)` }]
       : candidates;
+  // After a failed save, show what was submitted: a ticked box sends "1", an unticked one nothing.
+  const showChecked = locked || (values ? values[`show_${companyId}`] === "1" : shown);
 
   return (
     <div className="grid min-w-40 flex-1 gap-1">
+      <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <input
+          type="checkbox"
+          name={`show_${companyId}`}
+          value="1"
+          defaultChecked={showChecked}
+          disabled={locked}
+          aria-label={`Visa ${areaName} i ${companyName}`}
+        />
+        {locked ? "Visas alltid" : "Visa"}
+      </label>
       <NativeSelect
         name={`user_${companyId}`}
         aria-label={`${areaName}, ${companyName}`}

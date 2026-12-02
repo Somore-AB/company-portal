@@ -71,41 +71,44 @@ export async function listCandidatesByCompany(companyIds: readonly string[]): Pr
   );
 }
 
-export type MatrixCell = { companyId: string; companyName: string; current: Responsibility | null };
-// null = the area doesn't apply to that company (module off, or a custom area it doesn't have).
-export type MatrixRow = { key: string; label: string; cells: (MatrixCell | null)[] };
+
+// shown: the area is visible in that company. For a module area that is the module
+// (its tab); for a custom area, that the company has it. locked: always shown (Anställda).
+export type MatrixCell = {
+  companyId: string;
+  companyName: string;
+  current: Responsibility | null;
+  shown: boolean;
+  locked: boolean;
+};
+export type MatrixRow = { key: string; label: string; cells: MatrixCell[] } & (
+  | { kind: "fixed"; area: FixedArea }
+  | { kind: "custom"; name: string }
+);
 
 const nameKey = (name: string) => name.toLocaleLowerCase("sv");
 
-// The area × company table for Administration → Ansvariga. Head Admin only.
-// Custom areas are rows per company in the database; the same name forms one table row.
-export async function getResponsibilityMatrix(): Promise<{
-  companies: { id: string; name: string }[];
-  fixedRows: (MatrixRow & { area: FixedArea })[];
-  customRows: (MatrixRow & { name: string })[];
-}> {
+// The area × company table for Administration → Ansvariga: module areas first, then
+// custom areas, in one list. Head Admin only. Custom areas are rows per company in
+// the database; the same name forms one table row.
+export async function getResponsibilityMatrix(): Promise<{ companies: { id: string; name: string }[]; rows: MatrixRow[] }> {
   await requireHeadAdmin();
   const companies = await listCompaniesWithModules();
   const perCompany = await Promise.all(companies.map((company) => getResponsibilities(company.id)));
-  const cell = (index: number, current: Responsibility | null): MatrixCell => ({
-    companyId: companies[index]!.id,
-    companyName: companies[index]!.name,
-    current,
-  });
 
-  // A fixed area gets a cell where the company has the module, or where someone is
-  // still set after the module was turned off (so it can be seen and cleared).
-  const fixedRows = fixedAreas
-    .map((area) => ({
-      area,
-      key: area,
-      label: fixedAreaLabels[area],
-      cells: companies.map((company, index) => {
-        const current = perCompany[index]!.find((row) => row.area === area) ?? null;
-        return isAreaEnabled(area, company.modules) || current ? cell(index, current) : null;
-      }),
-    }))
-    .filter((row) => row.cells.some((c) => c !== null));
+  const fixedRows: MatrixRow[] = fixedAreas.map((area) => ({
+    kind: "fixed",
+    area,
+    key: area,
+    label: fixedAreaLabels[area],
+    cells: companies.map((company, index) => ({
+      companyId: company.id,
+      companyName: company.name,
+      current: perCompany[index]!.find((row) => row.area === area) ?? null,
+      shown: isAreaEnabled(area, company.modules),
+      locked: area === "employees",
+    })),
+  }));
 
   const names = new Map<string, string>();
   for (const row of perCompany.flat()) {
@@ -113,16 +116,17 @@ export async function getResponsibilityMatrix(): Promise<{
       names.set(nameKey(row.customName), row.customName);
     }
   }
-  const customRows = [...names.values()].sort(collator.compare).map((name) => ({
+  const customRows: MatrixRow[] = [...names.values()].sort(collator.compare).map((name) => ({
+    kind: "custom",
     name,
-    key: nameKey(name),
+    key: `custom:${nameKey(name)}`,
     label: name,
-    cells: companies.map((_, index) => {
+    cells: companies.map((company, index) => {
       const current =
         perCompany[index]!.find((row) => row.area === "other" && row.customName && nameKey(row.customName) === nameKey(name)) ?? null;
-      return current ? cell(index, current) : null;
+      return { companyId: company.id, companyName: company.name, current, shown: current !== null, locked: false };
     }),
   }));
 
-  return { companies: companies.map(({ id, name }) => ({ id, name })), fixedRows, customRows };
+  return { companies: companies.map(({ id, name }) => ({ id, name })), rows: [...fixedRows, ...customRows] };
 }

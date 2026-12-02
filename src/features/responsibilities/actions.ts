@@ -4,6 +4,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import type { CompanyModule } from "@/features/companies/labels";
 import type { ResponsibilityArea } from "./labels";
 import { type Cell, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
@@ -107,9 +108,46 @@ export async function saveFixedArea(area: string, _prev: ResponsibilityState, fo
   const error = await applyCells(supabase, existing, cells.data, parsedArea.data, null);
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
+  // "Visa" on a module area is the company's module (its tab). Anställda is always shown.
+  if (parsedArea.data !== "employees") {
+    const moduleError = await syncModule(supabase, parsedArea.data, cells.data);
+    if (moduleError) return { status: "error", message: dbErrorMessage(moduleError), values };
+  }
+
   revalidate();
   return { status: "success", message: "Sparat." };
 }
+
+async function syncModule(supabase: Supabase, module: CompanyModule, cells: Cell[]): Promise<PostgrestError | null> {
+  const { data, error } = await supabase.from("company_modules").select("company_id").eq("module", module);
+  if (error) return error;
+  const enabled = new Set(data.map((row) => row.company_id));
+
+  const toEnable = cells.filter((cell) => cell.show && !enabled.has(cell.companyId)).map((cell) => cell.companyId);
+  const toDisable = cells.filter((cell) => !cell.show && enabled.has(cell.companyId)).map((cell) => cell.companyId);
+  if (toEnable.length > 0) {
+    const { error: insertError } = await supabase
+      .from("company_modules")
+      .insert(toEnable.map((companyId) => ({ company_id: companyId, module })));
+    if (insertError) return insertError;
+  }
+  if (toDisable.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("company_modules")
+      .delete()
+      .eq("module", module)
+      .in("company_id", toDisable);
+    if (deleteError) return deleteError;
+  }
+  return null;
+}
+
+// A custom area exists in a company only where it is ticked, and then needs someone.
+function customCells(cells: Cell[]): Cell[] | null {
+  if (cells.some((cell) => cell.show && !cell.userId)) return null;
+  return cells.map((cell) => (cell.show ? cell : { ...cell, userId: null }));
+}
+const NEEDS_RESPONSIBLE = "Välj en ansvarig för varje företag som är bockat.";
 
 export async function saveCustomArea(
   currentName: string,
@@ -125,6 +163,8 @@ export async function saveCustomArea(
   if (!current.success) return { status: "error", message: "Ogiltig förfrågan.", values };
   if (!name.success) return { status: "error", message: name.error.issues[0]?.message ?? null, values };
   if (!cells.success) return { status: "error", message: cells.error.issues[0]?.message ?? null, values };
+  const wanted = customCells(cells.data);
+  if (!wanted) return { status: "error", message: NEEDS_RESPONSIBLE, values };
 
   const supabase = await createClient();
   const { data: all, error: readError } = await loadArea(supabase, "other");
@@ -134,13 +174,13 @@ export async function saveCustomArea(
   }
 
   const existing = all.filter((row) => sameName(row.custom_name, current.data));
-  const error = await applyCells(supabase, existing, cells.data, "other", name.data);
+  const error = await applyCells(supabase, existing, wanted, "other", name.data);
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
   revalidate();
   return {
     status: "success",
-    message: cells.data.some((cell) => cell.userId) ? "Sparat." : `Området ${name.data} har tagits bort.`,
+    message: wanted.some((cell) => cell.userId) ? "Sparat." : `Området ${name.data} har tagits bort.`,
   };
 }
 
@@ -152,8 +192,10 @@ export async function addCustomArea(_prev: ResponsibilityState, formData: FormDa
   const cells = cellsSchema.safeParse(readCells(formData));
   if (!name.success) return { status: "error", message: name.error.issues[0]?.message ?? null, values };
   if (!cells.success) return { status: "error", message: cells.error.issues[0]?.message ?? null, values };
-  if (!cells.data.some((cell) => cell.userId)) {
-    return { status: "error", message: "Välj en ansvarig för minst ett företag.", values };
+  const wanted = customCells(cells.data);
+  if (!wanted) return { status: "error", message: NEEDS_RESPONSIBLE, values };
+  if (!wanted.some((cell) => cell.userId)) {
+    return { status: "error", message: "Bocka i minst ett företag och välj en ansvarig.", values };
   }
 
   const supabase = await createClient();
@@ -161,7 +203,7 @@ export async function addCustomArea(_prev: ResponsibilityState, formData: FormDa
   if (readError) return { status: "error", message: dbErrorMessage(readError), values };
   if (all.some((row) => sameName(row.custom_name, name.data))) return { status: "error", message: DUPLICATE, values };
 
-  const error = await applyCells(supabase, [], cells.data, "other", name.data);
+  const error = await applyCells(supabase, [], wanted, "other", name.data);
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
   revalidate();
