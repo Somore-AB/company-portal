@@ -64,6 +64,13 @@ export function hasAnyRole(admin: CurrentAdmin): boolean {
   return admin.isHeadAdmin || admin.companyIds.length > 0;
 }
 
+// A Company Admin with a single company goes straight to it; everyone else starts
+// at the company chooser. Navigation only: RLS decides what each page can load.
+export function homePath(admin: CurrentAdmin): string {
+  const [only] = admin.companyIds;
+  return !admin.isHeadAdmin && admin.companyIds.length === 1 && only ? `/${only}` : "/";
+}
+
 // For pages and queries. Server actions return an error message instead of a 404.
 export async function requireHeadAdmin(): Promise<CurrentAdmin> {
   const admin = await getCurrentAdmin();
