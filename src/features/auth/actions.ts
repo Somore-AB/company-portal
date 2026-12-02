@@ -1,14 +1,31 @@
 "use server";
 
+import type { JwtPayload } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { mustChangePassword } from "@/lib/auth/routes";
 import { getClaims } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "./errors";
+import {
+  clearAuthCookies,
+  clearParkedAccount,
+  PARKED_TTL_MS,
+  type ParkedAccount,
+  readParkedAccount,
+  revokeParkedAccount,
+  writeParkedAccount,
+} from "./parked-account";
 import { setPasswordSchema } from "./schemas";
 
 export async function signOut(): Promise<void> {
+  // Signing out ends a parked "Byt konto" session too, so nothing stays signed in.
+  const parked = await readParkedAccount();
+  if (parked) {
+    await revokeParkedAccount(parked);
+    await clearParkedAccount();
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signOut();
   if (error) {
@@ -16,6 +33,68 @@ export async function signOut(): Promise<void> {
     console.error("signOut failed", { code: error.code, status: error.status });
   }
   redirect("/login");
+}
+
+function accountLabel(claims: JwtPayload): string {
+  const fullName = claims.user_metadata?.full_name;
+  const name = typeof fullName === "string" && fullName.trim() ? fullName.trim() : (claims.email ?? "");
+  return name.slice(0, 200);
+}
+
+// "Byt konto": keeps the current (two-step verified) session for 12 hours and opens
+// the login page for a second account. Only one account is kept at a time.
+export async function startAccountSwitch(): Promise<void> {
+  const claims = await getClaims();
+  if (!claims) redirect("/login");
+  if (claims.aal !== "aal2") redirect("/mfa");
+  if (await readParkedAccount()) redirect("/");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) redirect("/login");
+
+  await writeParkedAccount({
+    refreshToken: data.session.refresh_token,
+    userId: claims.sub,
+    label: accountLabel(claims),
+    expiresAt: Date.now() + PARKED_TTL_MS,
+  });
+  // Not signOut(): that would revoke the session we just kept.
+  await clearAuthCookies();
+  redirect("/login");
+}
+
+// Switches to the kept account and keeps the current one in its place, until the
+// original 12 hours are up. Works from the login and two-step pages as well.
+export async function switchAccount(): Promise<void> {
+  const parked = await readParkedAccount();
+  if (!parked) {
+    await clearParkedAccount();
+    redirect("/");
+  }
+
+  const supabase = await createClient();
+  const claims = await getClaims();
+  let keep: ParkedAccount | null = null;
+  // Only a fully signed-in session is kept; one stopped at the two-step page is dropped.
+  if (claims && claims.aal === "aal2" && claims.sub !== parked.userId) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      keep = { refreshToken: data.session.refresh_token, userId: claims.sub, label: accountLabel(claims), expiresAt: parked.expiresAt };
+    }
+  }
+
+  // Writes the restored session's cookies over the current ones.
+  const { data, error } = await supabase.auth.refreshSession({ refresh_token: parked.refreshToken });
+  if (error || !data.session || data.session.user.id !== parked.userId) {
+    console.error("Switching account failed", { code: error?.code, status: error?.status });
+    await clearParkedAccount();
+    redirect("/login?switch=expired");
+  }
+
+  if (keep) await writeParkedAccount(keep);
+  else await clearParkedAccount();
+  redirect("/");
 }
 
 export type PasswordState = { status: "idle" | "error"; message: string | null };

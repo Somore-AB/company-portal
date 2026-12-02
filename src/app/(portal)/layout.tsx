@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { roleLabels } from "@/features/admin-users/labels";
+import { AccountSwitchButton } from "@/features/auth/components/account-switch";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { getCurrentAdmin, hasAnyRole, homePath } from "@/lib/auth/session";
 
@@ -49,6 +50,7 @@ export default async function PortalLayout({ children }: { children: React.React
             <Link href="/set-password" className="text-muted-foreground underline-offset-4 hover:underline">
               Byt lösenord
             </Link>
+            <AccountSwitchButton currentUserId={admin.userId} />
             <SignOutButton />
           </div>
         </div>
