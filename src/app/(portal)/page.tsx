@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/features/companies/components/company-logo";
 import { listCompanies } from "@/features/companies/queries";
+import { getCurrentAdmin, homePath } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Välj företag – Företagsportal" };
 
 export default async function CompanySwitcherPage() {
+  const home = homePath(await getCurrentAdmin());
+  if (home !== "/") redirect(home);
   const companies = await listCompanies();
 
   return (

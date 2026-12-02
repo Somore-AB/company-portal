@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { roleLabels } from "@/features/admin-users/labels";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import { getCurrentAdmin, hasAnyRole } from "@/lib/auth/session";
+import { getCurrentAdmin, hasAnyRole, homePath } from "@/lib/auth/session";
 
 // Navigation is UX only; RLS decides what each page can load.
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
@@ -19,17 +19,22 @@ export default async function PortalLayout({ children }: { children: React.React
     );
   }
 
+  const home = homePath(admin);
+
   return (
     <div className="min-h-svh">
       <header className="border-b">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/" className="font-semibold">
+          <Link href={home} className="font-semibold">
             Företagsportal
           </Link>
           <nav className="flex gap-4 text-sm">
-            <Link href="/" className="hover:underline">
-              Företag
-            </Link>
+            {/* With a single company there is nothing to choose between. */}
+            {home === "/" && (
+              <Link href="/" className="hover:underline">
+                Företag
+              </Link>
+            )}
             {admin.isHeadAdmin && (
               <Link href="/admin/users" className="hover:underline">
                 Administration

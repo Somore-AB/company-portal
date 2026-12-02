@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { assetStatusLabels, assetStatuses } from "@/features/assets/labels";
 import { getCompany } from "@/features/companies/queries";
 import { EXPIRY_WINDOW_DAYS, getOverview } from "@/features/dashboard/queries";
+import { ResponsibilityList } from "@/features/responsibilities/components/responsibility-list";
 import { uuidParam } from "@/lib/route-params";
 
 export default async function CompanyOverviewPage({ params }: PageProps<"/[companyId]">) {
@@ -25,6 +26,8 @@ export default async function CompanyOverviewPage({ params }: PageProps<"/[compa
           />
         ))}
       </section>
+
+      <ResponsibilityList companyId={companyId} modules={company.modules} />
 
       <section className="grid gap-2">
         <h2 className="font-semibold">Att samla in</h2>
