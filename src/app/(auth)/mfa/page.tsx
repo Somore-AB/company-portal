@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BackToParkedAccount } from "@/features/auth/components/account-switch";
 import { MfaStep } from "@/features/auth/components/mfa-step";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { safeNextPath } from "@/lib/auth/routes";
@@ -20,6 +21,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
       </CardHeader>
       <CardContent className="grid gap-4">
         <MfaStep next={next} />
+        <BackToParkedAccount />
         <div className="flex justify-center">
           <SignOutButton />
         </div>
