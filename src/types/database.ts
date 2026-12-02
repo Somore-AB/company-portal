@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "asset_assignments": {
+            "area_labels": {
+                  Row: {
+                    "area": Database["public"]['Enums']["responsibility_area"],"created_at": string,"label": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": Database["public"]['Enums']["responsibility_area"],"created_at"?: string,"label": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "area"?: Database["public"]['Enums']["responsibility_area"],"created_at"?: string,"label"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"asset_assignments": {
                   Row: {
                     "asset_id": string,"assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"notes": string | null,"return_status": Database["public"]['Enums']["asset_status"] | null,"returned_at": string | null,"returned_by": string | null,"updated_at": string
                   }

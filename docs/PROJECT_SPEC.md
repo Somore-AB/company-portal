@@ -229,6 +229,10 @@ Who handles each area of a company, so a new manager knows whom to ask.
 
 Company Admins can't read other admins' profiles, so names and emails are read through `public.company_responsibilities(company_id)` (security definer). It checks `private.can_access_company` and returns only the responsible admins' name and email. Shown as "Hanteras av" on the company's section pages and on Admin → Företag och moduler. Edited on Admin → Ansvariga: one table with a row per area and a column per company; a custom area (e.g. "Hemsida") is one row whose companies each have their own responsible admin.
 
+| Table | Key columns | Notes |
+|---|---|---|
+| `area_labels` | area (PK, any area except `other`), label | Custom display name for a fixed area (e.g. "IT-utrustning" → "Datorer"), used everywhere the area or its tab is shown. Global, like `software_catalog`. Read: any admin. Write: Head Admin. No row = built-in name |
+
 ### Later phases (do not build in v1)
 `qualifications` (certificates with expiry), `documents` (+ Storage), `onboarding_checklists`, `vehicle_service_records`, `notifications`.
 
