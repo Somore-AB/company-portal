@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import { listCompaniesWithModules } from "@/features/companies/queries";
 import { requireHeadAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import type { ResponsibilityArea } from "./labels";
+import { fixedAreaLabels, fixedAreas, isAreaEnabled, type FixedArea, type ResponsibilityArea } from "./labels";
 
 export type Responsibility = {
   id: string;
@@ -68,4 +69,60 @@ export async function listCandidatesByCompany(companyIds: readonly string[]): Pr
       return [companyId, active.filter((candidate) => headIds.has(candidate.id) || own.has(candidate.id))];
     }),
   );
+}
+
+export type MatrixCell = { companyId: string; companyName: string; current: Responsibility | null };
+// null = the area doesn't apply to that company (module off, or a custom area it doesn't have).
+export type MatrixRow = { key: string; label: string; cells: (MatrixCell | null)[] };
+
+const nameKey = (name: string) => name.toLocaleLowerCase("sv");
+
+// The area × company table for Administration → Ansvariga. Head Admin only.
+// Custom areas are rows per company in the database; the same name forms one table row.
+export async function getResponsibilityMatrix(): Promise<{
+  companies: { id: string; name: string }[];
+  fixedRows: (MatrixRow & { area: FixedArea })[];
+  customRows: (MatrixRow & { name: string })[];
+}> {
+  await requireHeadAdmin();
+  const companies = await listCompaniesWithModules();
+  const perCompany = await Promise.all(companies.map((company) => getResponsibilities(company.id)));
+  const cell = (index: number, current: Responsibility | null): MatrixCell => ({
+    companyId: companies[index]!.id,
+    companyName: companies[index]!.name,
+    current,
+  });
+
+  // A fixed area gets a cell where the company has the module, or where someone is
+  // still set after the module was turned off (so it can be seen and cleared).
+  const fixedRows = fixedAreas
+    .map((area) => ({
+      area,
+      key: area,
+      label: fixedAreaLabels[area],
+      cells: companies.map((company, index) => {
+        const current = perCompany[index]!.find((row) => row.area === area) ?? null;
+        return isAreaEnabled(area, company.modules) || current ? cell(index, current) : null;
+      }),
+    }))
+    .filter((row) => row.cells.some((c) => c !== null));
+
+  const names = new Map<string, string>();
+  for (const row of perCompany.flat()) {
+    if (row.area === "other" && row.customName && !names.has(nameKey(row.customName))) {
+      names.set(nameKey(row.customName), row.customName);
+    }
+  }
+  const customRows = [...names.values()].sort(collator.compare).map((name) => ({
+    name,
+    key: nameKey(name),
+    label: name,
+    cells: companies.map((_, index) => {
+      const current =
+        perCompany[index]!.find((row) => row.area === "other" && row.customName && nameKey(row.customName) === nameKey(name)) ?? null;
+      return current ? cell(index, current) : null;
+    }),
+  }));
+
+  return { companies: companies.map(({ id, name }) => ({ id, name })), fixedRows, customRows };
 }
