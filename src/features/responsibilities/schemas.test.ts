@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { isAreaEnabled } from "./labels";
-import { areaResponsibleSchema, customAreaSchema, fixedAreaSchema } from "./schemas";
+import { cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
+const companyA = "20000000-0000-4000-8000-00000000000a";
+const companyB = "20000000-0000-4000-8000-00000000000b";
 const userId = "10000000-0000-4000-8000-000000000001";
+
+function form(entries: [string, string][]): FormData {
+  const data = new FormData();
+  for (const [key, value] of entries) data.append(key, value);
+  return data;
+}
 
 describe("fixedAreaSchema", () => {
   it("accepts fixed areas and rejects 'other' and unknown values", () => {
@@ -13,38 +21,31 @@ describe("fixedAreaSchema", () => {
   });
 });
 
-describe("areaResponsibleSchema", () => {
-  it("treats an empty choice as clearing the area", () => {
-    expect(areaResponsibleSchema.parse({ userId: "", notes: "  " })).toEqual({ userId: null, notes: null });
+describe("readCells + cellsSchema", () => {
+  it("reads one cell per company; an empty choice means nobody", () => {
+    const cells = cellsSchema.parse(
+      readCells(form([["name", "Hemsida"], [`user_${companyA}`, userId], [`notes_${companyA}`, " Domän "], [`user_${companyB}`, ""], [`notes_${companyB}`, ""]])),
+    );
+    expect(cells).toEqual([
+      { companyId: companyA, userId, notes: "Domän" },
+      { companyId: companyB, userId: null, notes: null },
+    ]);
   });
 
-  it("rejects a value that is not an id", () => {
-    const result = areaResponsibleSchema.safeParse({ userId: "x", notes: "" });
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("Ogiltigt val.");
+  it("rejects a forged company id or user id", () => {
+    expect(cellsSchema.safeParse(readCells(form([["user_x", userId]]))).error?.issues[0]?.message).toBe("Ogiltig förfrågan.");
+    expect(cellsSchema.safeParse(readCells(form([[`user_${companyA}`, "x"]]))).error?.issues[0]?.message).toBe("Ogiltigt val.");
   });
 
   it("limits notes to 500 characters", () => {
-    expect(areaResponsibleSchema.safeParse({ userId, notes: "a".repeat(501) }).success).toBe(false);
+    expect(cellsSchema.safeParse(readCells(form([[`user_${companyA}`, userId], [`notes_${companyA}`, "a".repeat(501)]]))).success).toBe(false);
   });
 });
 
-describe("customAreaSchema", () => {
-  it("trims the name and requires an admin", () => {
-    expect(customAreaSchema.parse({ name: " Hemsida ", userId, notes: "" })).toEqual({
-      name: "Hemsida",
-      userId,
-      notes: null,
-    });
-    expect(customAreaSchema.safeParse({ name: "Hemsida", userId: "", notes: "" }).error?.issues[0]?.message).toBe(
-      "Välj en ansvarig.",
-    );
-  });
-
-  it("requires a name", () => {
-    expect(customAreaSchema.safeParse({ name: "  ", userId, notes: "" }).error?.issues[0]?.message).toBe(
-      "Ange ett namn på området.",
-    );
+describe("customNameSchema", () => {
+  it("trims and requires a name", () => {
+    expect(customNameSchema.parse(" Hemsida ")).toBe("Hemsida");
+    expect(customNameSchema.safeParse("  ").error?.issues[0]?.message).toBe("Ange ett namn på området.");
   });
 });
 

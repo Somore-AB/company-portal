@@ -27,7 +27,7 @@ export function CompanyModulesForm({ company, responsibilities, action }: Props)
     <form action={formAction} className="grid gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-medium">{company.name}</h3>
-        <Link href={`/${company.id}/responsibilities`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+        <Link href="/admin/responsibilities" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
           Ändra ansvariga
         </Link>
       </div>

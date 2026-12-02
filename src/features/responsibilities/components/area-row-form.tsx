@@ -1,0 +1,117 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormError } from "@/features/auth/components/form-error";
+import type { ResponsibilityState } from "../actions";
+import type { Candidate, Responsibility } from "../queries";
+
+// The action arrives already bound by the server component: an action bound in
+// client code doesn't work for forms submitted before JavaScript has loaded.
+type FormAction = (prev: ResponsibilityState, formData: FormData) => Promise<ResponsibilityState>;
+
+export type AreaCell = { companyId: string; companyName: string; current: Responsibility | null; candidates: Candidate[] };
+
+type Props = {
+  // A fixed area shows its label; a custom area has an editable name.
+  label?: string;
+  customName?: string;
+  // null = the company doesn't have this module, so there is nothing to choose.
+  cells: (AreaCell | null)[];
+  action: FormAction;
+  emptyLabel: string;
+  submitLabel?: string;
+};
+
+const idle: ResponsibilityState = { status: "idle", message: null };
+
+export function AreaRowForm({ label, customName, cells, action, emptyLabel, submitLabel = "Spara" }: Props) {
+  const [state, formAction, pending] = useActionState(action, idle);
+  const values = state.values;
+  const areaName = label ?? customName ?? "nytt område";
+
+  return (
+    <form action={formAction} className="grid gap-2 border-b py-3 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <div className="w-44 shrink-0 pt-1.5">
+          {label !== undefined ? (
+            <span className="text-sm font-medium">{label}</span>
+          ) : (
+            <Input
+              name="name"
+              aria-label="Område"
+              placeholder="Område, t.ex. Hemsida"
+              defaultValue={values?.name ?? customName ?? ""}
+              maxLength={100}
+            />
+          )}
+        </div>
+        {cells.map((cell, index) =>
+          cell === null ? (
+            <div key={index} className="min-w-40 flex-1 pt-1.5 text-sm text-muted-foreground">
+              –
+            </div>
+          ) : (
+            <Cell key={cell.companyId} cell={cell} values={values} emptyLabel={emptyLabel} areaName={areaName} />
+          ),
+        )}
+        <Button type="submit" variant="outline" disabled={pending} className="w-24 shrink-0">
+          {submitLabel}
+        </Button>
+      </div>
+      {state.status === "error" && <FormError message={state.message} />}
+      {state.status === "success" && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function Cell({
+  cell,
+  values,
+  emptyLabel,
+  areaName,
+}: {
+  cell: AreaCell;
+  values: Record<string, string> | undefined;
+  emptyLabel: string;
+  areaName: string;
+}) {
+  const { companyId, companyName, current, candidates } = cell;
+  // Keep someone who lost access selectable, so the form shows who is set today.
+  const options =
+    current && !candidates.some((candidate) => candidate.id === current.userId)
+      ? [...candidates, { id: current.userId, name: `${current.name} (har inte längre åtkomst)` }]
+      : candidates;
+
+  return (
+    <div className="grid min-w-40 flex-1 gap-1">
+      <NativeSelect
+        name={`user_${companyId}`}
+        aria-label={`${areaName}, ${companyName}`}
+        defaultValue={values?.[`user_${companyId}`] ?? current?.userId ?? ""}
+        className="w-full"
+      >
+        <NativeSelectOption value="">{emptyLabel}</NativeSelectOption>
+        {options.map((candidate) => (
+          <NativeSelectOption key={candidate.id} value={candidate.id}>
+            {candidate.name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      <Input
+        name={`notes_${companyId}`}
+        aria-label={`Anteckning, ${areaName}, ${companyName}`}
+        placeholder="Anteckning"
+        defaultValue={values?.[`notes_${companyId}`] ?? current?.notes ?? ""}
+        maxLength={500}
+        className="h-7 text-xs"
+      />
+    </div>
+  );
+}
