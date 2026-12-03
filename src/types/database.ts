@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"area_positions": {
+                  Row: {
+                    "area_key": string,"created_at": string,"position": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_key": string,"created_at"?: string,"position": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "area_key"?: string,"created_at"?: string,"position"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"asset_assignments": {
                   Row: {
                     "asset_id": string,"assigned_at": string,"assigned_by": string | null,"company_id": string,"created_at": string,"employee_id": string,"id": string,"notes": string | null,"return_status": Database["public"]['Enums']["asset_status"] | null,"returned_at": string | null,"returned_by": string | null,"updated_at": string
