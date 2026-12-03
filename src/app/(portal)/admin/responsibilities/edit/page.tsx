@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { addCustomArea, saveCustomArea, saveFixedArea } from "@/features/responsibilities/actions";
 import { AreaRowForm, type AreaCell } from "@/features/responsibilities/components/area-row-form";
+import { MoveButtons } from "@/features/responsibilities/components/move-buttons";
 import { fixedAreaLabels } from "@/features/responsibilities/labels";
 import { getResponsibilityMatrix, listCandidatesByCompany, type MatrixCell } from "@/features/responsibilities/queries";
 import { requireHeadAdmin } from "@/lib/auth/session";
@@ -30,6 +31,10 @@ export default async function EditResponsibilitiesPage() {
               Byt namn i fältet längst till vänster. Namnet gäller i alla företag, även på fliken. Töm fältet för att
               få tillbaka standardnamnet.
             </li>
+            <li>
+              Flytta ett område med pilarna till vänster. Ordningen gäller i listan, på Översikt och för flikarna i
+              företagen.
+            </li>
             <li>Du kan välja huvudadministratörer och företagets egna administratörer. Spara en rad i taget.</li>
           </ul>
         </div>
@@ -40,7 +45,7 @@ export default async function EditResponsibilitiesPage() {
 
       <section className="overflow-x-auto">
         <div className="min-w-[48rem]">
-          <div className="flex gap-3 border-b pb-2 text-sm font-medium text-muted-foreground">
+          <div className="flex gap-3 border-b pb-2 pl-8 text-sm font-medium text-muted-foreground">
             <div className="w-44 shrink-0">Område</div>
             {companies.map((company) => (
               <div key={company.id} className="min-w-40 flex-1">
@@ -49,34 +54,40 @@ export default async function EditResponsibilitiesPage() {
             ))}
             <div className="w-24 shrink-0" />
           </div>
-          {rows.map((row) =>
-            row.kind === "fixed" ? (
-              <AreaRowForm
-                key={row.key}
-                name={row.label}
-                defaultName={fixedAreaLabels[row.area]}
-                cells={row.cells.map(withCandidates)}
-                action={saveFixedArea.bind(null, row.area)}
-                emptyLabel="Ingen ansvarig"
-              />
-            ) : (
-              <AreaRowForm
-                key={row.key}
-                name={row.name}
-                cells={row.cells.map(withCandidates)}
-                action={saveCustomArea.bind(null, row.name)}
-                emptyLabel="Ingen ansvarig"
-              />
-            ),
-          )}
-          <AreaRowForm
-            cells={companies.map((company) =>
-              withCandidates({ companyId: company.id, companyName: company.name, current: null, shown: false, locked: false }),
-            )}
-            action={addCustomArea}
-            emptyLabel="Ingen ansvarig"
-            submitLabel="Lägg till"
-          />
+          {rows.map((row, index) => (
+            // The ▲/▼ forms sit beside the row's form: forms can't be nested.
+            <div key={row.key} className="flex items-start gap-1">
+              <MoveButtons areaKey={row.key} name={row.label} first={index === 0} last={index === rows.length - 1} />
+              <div className="min-w-0 flex-1">
+                {row.kind === "fixed" ? (
+                  <AreaRowForm
+                    name={row.label}
+                    defaultName={fixedAreaLabels[row.area]}
+                    cells={row.cells.map(withCandidates)}
+                    action={saveFixedArea.bind(null, row.area)}
+                    emptyLabel="Ingen ansvarig"
+                  />
+                ) : (
+                  <AreaRowForm
+                    name={row.name}
+                    cells={row.cells.map(withCandidates)}
+                    action={saveCustomArea.bind(null, row.name)}
+                    emptyLabel="Ingen ansvarig"
+                  />
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="pl-8">
+            <AreaRowForm
+              cells={companies.map((company) =>
+                withCandidates({ companyId: company.id, companyName: company.name, current: null, shown: false, locked: false }),
+              )}
+              action={addCustomArea}
+              emptyLabel="Ingen ansvarig"
+              submitLabel="Lägg till"
+            />
+          </div>
         </div>
       </section>
       <p className="text-sm text-muted-foreground">

@@ -3,7 +3,15 @@ import { cache } from "react";
 import { listCompaniesWithModules } from "@/features/companies/queries";
 import { requireHeadAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { fixedAreaLabels, fixedAreas, isAreaEnabled, type FixedArea, type ResponsibilityArea } from "./labels";
+import {
+  customAreaKey,
+  fixedAreaLabels,
+  fixedAreas,
+  isAreaEnabled,
+  sortByPosition,
+  type FixedArea,
+  type ResponsibilityArea,
+} from "./labels";
 
 export type Responsibility = {
   id: string;
@@ -23,6 +31,14 @@ export type AreaLabels = Record<FixedArea, string>;
 
 // Display names for the fixed areas: a Head Admin's own name (area_labels) or the
 // built-in one. Readable by any signed-in admin; cached per request.
+// The order a Head Admin set with ▲/▼ (area key → position). Any admin; cached per request.
+export const getAreaPositions = cache(async (): Promise<Map<string, number>> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("area_positions").select("area_key, position");
+  if (error) throw new Error(`Failed to load area order: ${error.message}`);
+  return new Map(data.map((row) => [row.area_key, row.position]));
+});
+
 export const getAreaLabels = cache(async (): Promise<AreaLabels> => {
   const supabase = await createClient();
   const { data, error } = await supabase.from("area_labels").select("area, label");
@@ -108,7 +124,7 @@ const nameKey = (name: string) => name.toLocaleLowerCase("sv");
 // the database; the same name forms one table row.
 export async function getResponsibilityMatrix(): Promise<{ companies: { id: string; name: string }[]; rows: MatrixRow[] }> {
   await requireHeadAdmin();
-  const [companies, labels] = await Promise.all([listCompaniesWithModules(), getAreaLabels()]);
+  const [companies, labels, positions] = await Promise.all([listCompaniesWithModules(), getAreaLabels(), getAreaPositions()]);
   const perCompany = await Promise.all(companies.map((company) => getResponsibilities(company.id)));
 
   const fixedRows: MatrixRow[] = fixedAreas.map((area) => ({
@@ -134,7 +150,7 @@ export async function getResponsibilityMatrix(): Promise<{ companies: { id: stri
   const customRows: MatrixRow[] = [...names.values()].sort(collator.compare).map((name) => ({
     kind: "custom",
     name,
-    key: `custom:${nameKey(name)}`,
+    key: customAreaKey(name),
     label: name,
     cells: companies.map((company, index) => {
       const current =
@@ -143,5 +159,8 @@ export async function getResponsibilityMatrix(): Promise<{ companies: { id: stri
     }),
   }));
 
-  return { companies: companies.map(({ id, name }) => ({ id, name })), rows: [...fixedRows, ...customRows] };
+  return {
+    companies: companies.map(({ id, name }) => ({ id, name })),
+    rows: sortByPosition([...fixedRows, ...customRows], (row) => row.key, positions),
+  };
 }

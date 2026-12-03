@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAreaEnabled } from "./labels";
+import { customAreaKey, fixedAreaLabels, fixedAreas, isAreaEnabled, sortByPosition } from "./labels";
 import { areaLabelSchema, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
 const companyA = "20000000-0000-4000-8000-00000000000a";
@@ -63,6 +63,27 @@ describe("customNameSchema", () => {
   it("trims and requires a name", () => {
     expect(customNameSchema.parse(" Hemsida ")).toBe("Hemsida");
     expect(customNameSchema.safeParse("  ").error?.issues[0]?.message).toBe("Ange ett namn på området.");
+  });
+});
+
+describe("fixedAreas", () => {
+  it("lists every fixed area exactly once", () => {
+    expect([...fixedAreas].sort()).toEqual(Object.keys(fixedAreaLabels).sort());
+  });
+});
+
+describe("sortByPosition + customAreaKey", () => {
+  it("puts saved positions first and keeps the built-in order for the rest", () => {
+    const keys = ["employees", "vehicles", "tools", customAreaKey("Hemsida")];
+    const positions = new Map([
+      ["custom:hemsida", 0],
+      ["tools", 1],
+    ]);
+    expect(sortByPosition(keys, (k) => k, positions)).toEqual(["custom:hemsida", "tools", "employees", "vehicles"]);
+  });
+
+  it("lower-cases custom names in Swedish, so renaming the case keeps the key", () => {
+    expect(customAreaKey("Ärenden")).toBe(customAreaKey("ÄRENDEN"));
   });
 });
 

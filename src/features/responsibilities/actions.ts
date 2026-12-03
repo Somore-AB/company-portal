@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { CompanyModule } from "@/features/companies/labels";
-import { fixedAreaLabels, type ResponsibilityArea } from "./labels";
+import { z } from "zod";
+import { customAreaKey, fixedAreaLabels, fixedAreas, sortByPosition, type ResponsibilityArea } from "./labels";
 import { areaLabelSchema, type Cell, cellsSchema, customNameSchema, fixedAreaSchema, readCells } from "./schemas";
 
 // One form per row of the area × company table. Bound areas and names come back
@@ -186,11 +187,59 @@ export async function saveCustomArea(
   const error = await applyCells(supabase, existing, wanted, "other", name.data);
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
+  // The area keeps its place when renamed; a removed area gives its place up.
+  const removed = !wanted.some((cell) => cell.userId);
+  const oldKey = customAreaKey(current.data);
+  const newKey = customAreaKey(name.data);
+  const positionError = removed
+    ? (await supabase.from("area_positions").delete().eq("area_key", oldKey)).error
+    : oldKey !== newKey
+      ? (await supabase.from("area_positions").delete().eq("area_key", newKey)).error ??
+        (await supabase.from("area_positions").update({ area_key: newKey }).eq("area_key", oldKey)).error
+      : null;
+  if (positionError) return { status: "error", message: dbErrorMessage(positionError), values };
+
   revalidate();
-  return {
-    status: "success",
-    message: wanted.some((cell) => cell.userId) ? "Sparat." : `Området ${name.data} har tagits bort.`,
-  };
+  return { status: "success", message: removed ? `Området ${name.data} har tagits bort.` : "Sparat." };
+}
+
+const moveSchema = z.object({ key: z.string().min(1).max(120), direction: z.enum(["up", "down"]) });
+
+// ▲/▼ in Redigera områden: moves an area one step and saves the whole order, so
+// every area then has a position. Also the order of the company tabs.
+export async function moveArea(key: string, direction: string): Promise<void> {
+  if (await denied()) return;
+  const parsed = moveSchema.safeParse({ key, direction });
+  if (!parsed.success) return;
+
+  const supabase = await createClient();
+  const [{ data: custom, error: customError }, { data: saved, error: savedError }] = await Promise.all([
+    supabase.from("responsibilities").select("custom_name").eq("area", "other"),
+    supabase.from("area_positions").select("area_key, position"),
+  ]);
+  if (customError || savedError) {
+    console.error("Loading the area order failed", { code: (customError ?? savedError)?.code });
+    return;
+  }
+
+  const customKeys = [...new Set(custom.flatMap((row) => (row.custom_name ? [customAreaKey(row.custom_name)] : [])))];
+  const positions = new Map(saved.map((row) => [row.area_key, row.position]));
+  // Same built-in order as the editor: fixed areas, then custom areas alphabetically.
+  const order = sortByPosition([...fixedAreas, ...customKeys.sort(new Intl.Collator("sv").compare)], (k) => k, positions);
+
+  const index = order.indexOf(parsed.data.key);
+  const target = parsed.data.direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || target < 0 || target >= order.length) return;
+  [order[index], order[target]] = [order[target]!, order[index]!];
+
+  const { error } = await supabase
+    .from("area_positions")
+    .upsert(order.map((areaKey, position) => ({ area_key: areaKey, position })), { onConflict: "area_key" });
+  if (error) {
+    console.error("Saving the area order failed", { code: error.code });
+    return;
+  }
+  revalidate();
 }
 
 export async function addCustomArea(_prev: ResponsibilityState, formData: FormData): Promise<ResponsibilityState> {

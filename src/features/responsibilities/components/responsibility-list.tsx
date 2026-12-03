@@ -2,20 +2,21 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CompanyModule } from "@/features/companies/labels";
 import { getCurrentAdmin } from "@/lib/auth/session";
-import { fixedAreas, isAreaEnabled } from "../labels";
-import { getAreaLabels, getResponsibilities, type Responsibility } from "../queries";
+import { customAreaKey, fixedAreas, isAreaEnabled, sortByPosition } from "../labels";
+import { getAreaLabels, getAreaPositions, getResponsibilities, type Responsibility } from "../queries";
 import { ResponsibleName } from "./responsible-name";
 
 // Read-only "who handles what" for one company, for the company overview.
 // Editing happens only in Administration → Ansvariga.
 export async function ResponsibilityList({ companyId, modules }: { companyId: string; modules: readonly CompanyModule[] }) {
-  const [responsibilities, admin, labels] = await Promise.all([
+  const [responsibilities, admin, labels, positions] = await Promise.all([
     getResponsibilities(companyId),
     getCurrentAdmin(),
     getAreaLabels(),
+    getAreaPositions(),
   ]);
 
-  const rows: { key: string; label: string; current: Responsibility | null }[] = [
+  const unsorted: { key: string; label: string; current: Responsibility | null }[] = [
     ...fixedAreas
       .filter((area) => isAreaEnabled(area, modules))
       .map((area) => ({
@@ -25,8 +26,9 @@ export async function ResponsibilityList({ companyId, modules }: { companyId: st
       })),
     ...responsibilities
       .filter((row) => row.area === "other")
-      .map((row) => ({ key: row.id, label: row.customName ?? "", current: row })),
+      .map((row) => ({ key: customAreaKey(row.customName ?? ""), label: row.customName ?? "", current: row })),
   ];
+  const rows = sortByPosition(unsorted, (row) => row.key, positions);
 
   return (
     <section className="grid gap-2">
