@@ -231,6 +231,7 @@ Company Admins can't read other admins' profiles, so names and emails are read t
 
 | Table | Key columns | Notes |
 |---|---|---|
+| `area_positions` | area_key (PK: a fixed area, or `custom:<lower-cased name>`), position | The order of areas set with ▲/▼ in Ansvariga; used for the Ansvariga list, the Översikt list and the company tabs. Global. Read: any admin. Write: Head Admin. Areas without a row follow in the built-in order (the original tab order) |
 | `area_labels` | area (PK, any area except `other`), label | Custom display name for a fixed area (e.g. "IT-utrustning" → "Datorer"), used everywhere the area or its tab is shown. Global, like `software_catalog`. Read: any admin. Write: Head Admin. No row = built-in name |
 
 ### Later phases (do not build in v1)
