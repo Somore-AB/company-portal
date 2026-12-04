@@ -10,6 +10,7 @@ import { employmentStatusLabels } from "@/features/employees/labels";
 import { getEmployee } from "@/features/employees/queries";
 import { formatPhoneNumber } from "@/features/phones/phone-number";
 import { listEmployeePhones } from "@/features/phones/queries";
+import { ResponsibleName } from "@/features/responsibilities/components/responsible-name";
 import { EmployeeLicences } from "@/features/software/components/employee-licences";
 import { listEmployeeLicences } from "@/features/software/queries";
 import { listEmployeeVehicles } from "@/features/vehicles/queries";
@@ -37,14 +38,7 @@ export default async function EmployeePage({ params }: PageProps<"/[companyId]/e
     ["Anställningsnummer", employee.employee_number],
     ["Befattning", employee.job_title],
     ["Avdelning", employee.department?.name],
-    [
-      "Chef",
-      employee.manager && (
-        <Link href={`${basePath}/${employee.manager.id}`} className="underline-offset-4 hover:underline">
-          {employee.manager.first_name} {employee.manager.last_name}
-        </Link>
-      ),
-    ],
+    ["Ansvarig", employee.responsible && <ResponsibleName responsibility={employee.responsible} />],
     ["Status", employmentStatusLabels[employee.employment_status]],
     ["E-post (arbete)", employee.work_email],
     ["Telefon (arbete)", employee.work_phone],

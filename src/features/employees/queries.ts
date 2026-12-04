@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { EmploymentStatus } from "./labels";
 import { containsPattern } from "@/lib/search";
@@ -75,19 +76,10 @@ export async function getEmployee(companyId: string, employeeId: string) {
   if (error) throw new Error(`Failed to load employee: ${error.message}`);
   if (!data) return null;
 
-  // Separate query: a self-referencing embed is ambiguous about its direction.
-  let manager: { id: string; first_name: string; last_name: string } | null = null;
-  if (data.manager_id) {
-    const result = await supabase
-      .from("employees")
-      .select("id, first_name, last_name")
-      .eq("company_id", companyId)
-      .eq("id", data.manager_id)
-      .maybeSingle();
-    if (result.error) throw new Error(`Failed to load manager: ${result.error.message}`);
-    manager = result.data;
-  }
-  return { ...data, manager };
+  const responsible = data.responsible_user_id
+    ? ((await listAdminContacts(companyId)).find((contact) => contact.id === data.responsible_user_id) ?? null)
+    : null;
+  return { ...data, responsible };
 }
 
 export type Employee = NonNullable<Awaited<ReturnType<typeof getEmployee>>>;
@@ -105,7 +97,7 @@ export async function listDepartments(
   return data.map((row) => ({ id: row.id, name: row.name, employeeCount: row.employees[0]?.count ?? 0 }));
 }
 
-// Current, non-archived employees who can be chosen as manager.
+// Current, non-archived employees who can be chosen (e.g. as a licence owner).
 export async function listManagerOptions(
   companyId: string,
 ): Promise<{ id: string; name: string; employeeNumber: string }[]> {
@@ -125,3 +117,19 @@ export async function listManagerOptions(
     employeeNumber: row.employee_number,
   }));
 }
+
+export type AdminContact ={ id: string; name: string; email: string; hasAccess: boolean };
+
+const collator = new Intl.Collator("sv");
+
+// Admins who may be responsible for the company's employees (hasAccess), plus anyone
+// already responsible for one of them. Through company_admin_contacts(): Company
+// Admins can't read other admins' profiles.
+export const listAdminContacts = cache(async (companyId: string): Promise<AdminContact[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("company_admin_contacts", { p_company_id: companyId });
+  if (error) throw new Error(`Failed to list admin contacts: ${error.message}`);
+  return data
+    .map((row) => ({ id: row.user_id, name: row.full_name || row.email, email: row.email, hasAccess: row.has_access }))
+    .sort((a, b) => collator.compare(a.name, b.name));
+});
