@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"employees": {
                   Row: {
-                    "archived_at": string | null,"company_id": string,"created_at": string,"department_id": string | null,"employee_number": string,"employment_status": Database["public"]['Enums']["employment_status"],"end_date": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"manager_id": string | null,"notes": string | null,"search_text": string | null,"start_date": string | null,"updated_at": string,"work_email": string | null,"work_phone": string | null
+                    "archived_at": string | null,"company_id": string,"created_at": string,"department_id": string | null,"employee_number": string,"employment_status": Database["public"]['Enums']["employment_status"],"end_date": string | null,"first_name": string,"id": string,"job_title": string | null,"last_name": string,"manager_id": string | null,"notes": string | null,"responsible_user_id": string | null,"search_text": string | null,"start_date": string | null,"updated_at": string,"work_email": string | null,"work_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"company_id": string,"created_at"?: string,"department_id"?: string | null,"employee_number": string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"manager_id"?: string | null,"notes"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
+                    "archived_at"?: string | null,"company_id": string,"created_at"?: string,"department_id"?: string | null,"employee_number": string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name": string,"id"?: string,"job_title"?: string | null,"last_name": string,"manager_id"?: string | null,"notes"?: string | null,"responsible_user_id"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"company_id"?: string,"created_at"?: string,"department_id"?: string | null,"employee_number"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"manager_id"?: string | null,"notes"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
+                    "archived_at"?: string | null,"company_id"?: string,"created_at"?: string,"department_id"?: string | null,"employee_number"?: string,"employment_status"?: Database["public"]['Enums']["employment_status"],"end_date"?: string | null,"first_name"?: string,"id"?: string,"job_title"?: string | null,"last_name"?: string,"manager_id"?: string | null,"notes"?: string | null,"responsible_user_id"?: string | null,"search_text"?: never,"start_date"?: string | null,"updated_at"?: string,"work_email"?: string | null,"work_phone"?: string | null
                   }
                   Relationships: [
                     {
@@ -221,6 +221,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "employees"
       referencedColumns: ["company_id","id"]
+    },{
+      foreignKeyName: "employees_responsible_user_id_fkey"
+      columns: ["responsible_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"head_admins": {
@@ -485,7 +491,12 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "company_responsibilities":
+            "company_admin_contacts":
+{ Args: { "p_company_id": string }; Returns: {
+              "email": string,"full_name": string,"has_access": boolean,"user_id": string
+            }[]
+                           },
+"company_responsibilities":
 { Args: { "p_company_id": string }; Returns: {
               "area": Database["public"]['Enums']["responsibility_area"],"custom_name": string,"email": string,"full_name": string,"has_access": boolean,"id": string,"notes": string,"user_id": string
             }[]

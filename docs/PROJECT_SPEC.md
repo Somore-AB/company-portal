@@ -178,7 +178,7 @@ Conventions for all tables:
 | Table | Key columns | Notes |
 |---|---|---|
 | `departments` | company_id, name | unique (company_id, name) |
-| `employees` | company_id, employee_number, first_name, last_name, work_email, work_phone, job_title, department_id, manager_id, employment_status (`active`, `on_leave`, `terminated`), start_date, end_date, notes, archived_at | unique (company_id, employee_number); department and manager use composite FKs (same company); `manager_id <> id` |
+| `employees` | company_id, employee_number, first_name, last_name, work_email, work_phone, job_title, department_id, responsible_user_id ("Ansvarig"), manager_id (no longer in the UI; to be dropped), employment_status (`active`, `on_leave`, `terminated`), start_date, end_date, notes, archived_at | unique (company_id, employee_number); department and manager use composite FKs (same company); `manager_id <> id`; responsible_user_id → profiles, must be an active Head Admin or a Company Admin of the company when set (trigger) |
 
 ### Assets (generic: IT, phones as devices, tools, keys, cards, workwear)
 | Table | Key columns | Notes |
