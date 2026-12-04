@@ -17,7 +17,9 @@ type Values = Partial<Record<string, string>>;
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   departments: Option[];
-  managers: (Option & { employeeNumber: string })[];
+  // Admins who may be chosen, plus the current one if they have lost access, so
+  // saving other changes keeps them.
+  admins: (Option & { hasAccess: boolean })[];
   initialValues?: Values;
   submitLabel: string;
   cancelHref: string;
@@ -25,7 +27,7 @@ type Props = {
 
 const initialState: FormState = { status: "idle", message: null };
 
-export function EmployeeForm({ action, departments, managers, initialValues, submitLabel, cancelHref }: Props) {
+export function EmployeeForm({ action, departments, admins, initialValues, submitLabel, cancelHref }: Props) {
   const [state, formAction, pending] = useActionState(action, initialState);
   // After a failed submit, show what was entered rather than the saved values.
   const values: Values = state.values ?? initialValues ?? {};
@@ -52,12 +54,17 @@ export function EmployeeForm({ action, departments, managers, initialValues, sub
           </NativeSelect>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="managerId">Chef</Label>
-          <NativeSelect id="managerId" name="managerId" defaultValue={values.managerId ?? ""} className="w-full">
-            <NativeSelectOption value="">Ingen chef</NativeSelectOption>
-            {managers.map((manager) => (
-              <NativeSelectOption key={manager.id} value={manager.id}>
-                {manager.name} ({manager.employeeNumber})
+          <Label htmlFor="responsibleId">Ansvarig</Label>
+          <NativeSelect
+            id="responsibleId"
+            name="responsibleId"
+            defaultValue={values.responsibleId ?? ""}
+            className="w-full"
+          >
+            <NativeSelectOption value="">Ingen ansvarig</NativeSelectOption>
+            {admins.map((admin) => (
+              <NativeSelectOption key={admin.id} value={admin.id}>
+                {admin.hasAccess ? admin.name : `${admin.name} (har inte längre åtkomst)`}
               </NativeSelectOption>
             ))}
           </NativeSelect>

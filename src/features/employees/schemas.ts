@@ -31,7 +31,7 @@ export const employeeSchema = z
     workPhone: optionalText(50, "Telefonnumret får vara högst 50 tecken."),
     jobTitle: optionalText(200, "Befattningen får vara högst 200 tecken."),
     departmentId: optionalId,
-    managerId: optionalId,
+    responsibleId: optionalId,
     employmentStatus: z.enum(employmentStatuses, { error: "Välj en status." }),
     startDate: optionalDate,
     endDate: optionalDate,

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { updateEmployee } from "@/features/employees/actions";
 import { EmployeeForm } from "@/features/employees/components/employee-form";
-import { getEmployee, listDepartments, listManagerOptions } from "@/features/employees/queries";
+import { getEmployee, listAdminContacts, listDepartments } from "@/features/employees/queries";
 import { uuidParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Redigera anställd – Företagsportal" };
@@ -12,10 +12,10 @@ export default async function EditEmployeePage({ params }: PageProps<"/[companyI
   const companyId = uuidParam(rawCompanyId);
   const employeeId = uuidParam(rawEmployeeId);
 
-  const [employee, departments, managers] = await Promise.all([
+  const [employee, departments, contacts] = await Promise.all([
     getEmployee(companyId, employeeId),
     listDepartments(companyId),
-    listManagerOptions(companyId),
+    listAdminContacts(companyId),
   ]);
   if (!employee) notFound();
 
@@ -27,7 +27,7 @@ export default async function EditEmployeePage({ params }: PageProps<"/[companyI
       <EmployeeForm
         action={updateEmployee.bind(null, companyId, employeeId)}
         departments={departments}
-        managers={managers.filter((manager) => manager.id !== employeeId)}
+        admins={contacts.filter((contact) => contact.hasAccess || contact.id === employee.responsible_user_id)}
         initialValues={{
           employeeNumber: employee.employee_number,
           firstName: employee.first_name,
@@ -36,7 +36,7 @@ export default async function EditEmployeePage({ params }: PageProps<"/[companyI
           workPhone: employee.work_phone ?? "",
           jobTitle: employee.job_title ?? "",
           departmentId: employee.department_id ?? "",
-          managerId: employee.manager_id ?? "",
+          responsibleId: employee.responsible_user_id ?? "",
           employmentStatus: employee.employment_status,
           startDate: employee.start_date ?? "",
           endDate: employee.end_date ?? "",

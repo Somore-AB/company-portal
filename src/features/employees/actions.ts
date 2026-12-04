@@ -24,11 +24,14 @@ function invalidIds(): FormState {
 }
 
 function dbErrorMessage(error: PostgrestError, duplicateMessage: string): string {
+  if (error.code === "P0001" && error.hint === "responsible_no_access") {
+    return "Den valda ansvariga har inte åtkomst till företaget.";
+  }
   switch (error.code) {
     case "23505":
       return duplicateMessage;
     case "23503":
-      return "Vald avdelning eller chef finns inte i företaget.";
+      return "Vald avdelning finns inte i företaget.";
     case "42501":
       return "Du saknar behörighet att ändra i det här företaget.";
     default:
@@ -50,7 +53,7 @@ function toRow(input: EmployeeInput) {
     work_phone: input.workPhone,
     job_title: input.jobTitle,
     department_id: input.departmentId,
-    manager_id: input.managerId,
+    responsible_user_id: input.responsibleId,
     employment_status: input.employmentStatus,
     start_date: input.startDate,
     end_date: input.endDate,
@@ -92,9 +95,6 @@ export async function updateEmployee(
   const values = readEmployeeForm(formData);
   const parsed = employeeSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? null, values };
-  if (parsed.data.managerId === employeeId) {
-    return { status: "error", message: "En anställd kan inte vara sin egen chef.", values };
-  }
 
   const supabase = await createClient();
   const { data, error } = await supabase
