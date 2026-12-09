@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireMfaSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { fetchIcon } from "./icon";
 import { linkFormFields, linkSchema } from "./schemas";
 
 // Ids bound to these actions come back from the client, so they are validated
@@ -55,6 +56,7 @@ export async function createLink(companyId: string, _prev: FormState, formData: 
     group_name: parsed.data.groupName,
     name: parsed.data.name,
     url: parsed.data.url,
+    icon: await fetchIcon(parsed.data.url),
   });
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
@@ -76,9 +78,21 @@ export async function updateLink(
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? null, values };
 
   const supabase = await createClient();
+  const current = await supabase
+    .from("company_links")
+    .select("url, icon")
+    .eq("company_id", companyId)
+    .eq("id", linkId)
+    .maybeSingle();
+  if (current.error) return { status: "error", message: dbErrorMessage(current.error), values };
+  if (!current.data) return { status: "error", message: "Länken hittades inte.", values };
+  // Fetch the icon again only when the address changed or there was none.
+  const icon =
+    current.data.url === parsed.data.url && current.data.icon ? current.data.icon : await fetchIcon(parsed.data.url);
+
   const { data, error } = await supabase
     .from("company_links")
-    .update({ group_name: parsed.data.groupName, name: parsed.data.name, url: parsed.data.url })
+    .update({ group_name: parsed.data.groupName, name: parsed.data.name, url: parsed.data.url, icon })
     .eq("company_id", companyId)
     .eq("id", linkId)
     .select("id");

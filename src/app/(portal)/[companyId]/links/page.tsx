@@ -21,6 +21,10 @@ export default async function LinksPage({ params }: PageProps<"/[companyId]/link
           <li>Länkarna visas på Översikt, en ruta per grupp (t.ex. Hemsidor, Leverans, Ärenden).</li>
           <li>Endast https-adresser. Du kan skriva www.exempel.se så läggs https:// till.</li>
           <li>
+            Sidans ikon hämtas när du sparar. Saknas den visas första bokstaven; spara länken igen för att försöka
+            på nytt.
+          </li>
+          <li>
             <strong className="font-medium text-foreground">
               Klistra inte in länkar som innehåller inloggningskoder.
             </strong>{" "}
