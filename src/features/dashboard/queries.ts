@@ -1,5 +1,4 @@
 import "server-only";
-import type { AssetStatus } from "@/features/assets/labels";
 import { addDays, todayInStockholm } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,8 +14,6 @@ export type CollectItem = { key: string; kind: string; name: string; href: strin
 export type Expiry = { key: string; kind: string; name: string; date: string; href: string; overdue: boolean };
 
 export type Overview = {
-  employeeCount: number;
-  assetStatusCounts: Partial<Record<AssetStatus, number>>;
   toCollect: CollectItem[];
   expiries: Expiry[];
 };
@@ -32,8 +29,7 @@ export async function getOverview(companyId: string, today = todayInStockholm())
   const until = addDays(today, EXPIRY_WINDOW_DAYS);
   const base = `/${companyId}`;
 
-  const [employees, assets, assetLoans, vehicleLoans, phoneHolders, vehicles, software, phones] = await Promise.all([
-    supabase.from("employees").select("id", { count: "exact", head: true }).eq("company_id", companyId).is("archived_at", null),
+  const [assets, assetLoans, vehicleLoans, phoneHolders, vehicles, software, phones] = await Promise.all([
     supabase
       .from("assets")
       .select("id, name, asset_tag, status, warranty_until, next_inspection_date")
@@ -79,7 +75,6 @@ export async function getOverview(companyId: string, today = todayInStockholm())
       .lte("contract_end", until),
   ]);
 
-  if (employees.error) fail("employees", employees.error);
   if (assets.error) fail("assets", assets.error);
   if (assetLoans.error) fail("asset loans", assetLoans.error);
   if (vehicleLoans.error) fail("vehicle loans", vehicleLoans.error);
@@ -87,9 +82,6 @@ export async function getOverview(companyId: string, today = todayInStockholm())
   if (vehicles.error) fail("vehicles", vehicles.error);
   if (software.error) fail("software", software.error);
   if (phones.error) fail("phones", phones.error);
-
-  const assetStatusCounts: Partial<Record<AssetStatus, number>> = {};
-  for (const asset of assets.data) assetStatusCounts[asset.status] = (assetStatusCounts[asset.status] ?? 0) + 1;
 
   const toCollect: CollectItem[] = [
     ...assetLoans.data.map((row) => ({
@@ -148,5 +140,5 @@ export async function getOverview(companyId: string, today = todayInStockholm())
   }
   expiries.sort((a, b) => a.date.localeCompare(b.date));
 
-  return { employeeCount: employees.count ?? 0, assetStatusCounts, toCollect, expiries };
+  return { toCollect, expiries };
 }
