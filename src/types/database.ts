@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"company_links": {
                   Row: {
-                    "company_id": string,"created_at": string,"group_name": string,"id": string,"name": string,"updated_at": string,"url": string
+                    "company_id": string,"created_at": string,"group_name": string,"icon": string | null,"id": string,"name": string,"updated_at": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"created_at"?: string,"group_name": string,"id"?: string,"name": string,"updated_at"?: string,"url": string
+                    "company_id": string,"created_at"?: string,"group_name": string,"icon"?: string | null,"id"?: string,"name": string,"updated_at"?: string,"url": string
                   }
                   Update: {
-                    "company_id"?: string,"created_at"?: string,"group_name"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"url"?: string
+                    "company_id"?: string,"created_at"?: string,"group_name"?: string,"icon"?: string | null,"id"?: string,"name"?: string,"updated_at"?: string,"url"?: string
                   }
                   Relationships: [
                     {
