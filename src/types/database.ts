@@ -151,6 +151,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"company_links": {
+                  Row: {
+                    "company_id": string,"created_at": string,"group_name": string,"id": string,"name": string,"updated_at": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"group_name": string,"id"?: string,"name": string,"updated_at"?: string,"url": string
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"group_name"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "company_links_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"company_modules": {
                   Row: {
                     "company_id": string,"created_at": string,"module": Database["public"]['Enums']["company_module"]
