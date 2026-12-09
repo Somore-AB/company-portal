@@ -234,6 +234,12 @@ Company Admins can't read other admins' profiles, so names and emails are read t
 | `area_positions` | area_key (PK: a fixed area, or `custom:<lower-cased name>`), position | The order of areas set with ▲/▼ in Ansvariga; used for the Ansvariga list, the Översikt list and the company tabs. Global. Read: any admin. Write: Head Admin. Areas without a row follow in the built-in order (the original tab order) |
 | `area_labels` | area (PK, any area except `other`), label | Custom display name for a fixed area (e.g. "IT-utrustning" → "Datorer"), used everywhere the area or its tab is shown. Global, like `software_catalog`. Read: any admin. Write: Head Admin. No row = built-in name |
 
+### Company links (added after v1)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `company_links` | company_id, group_name (e.g. "Hemsidor", "Leverans"), name, url | The company's web tools, shown on Översikt one box per group and edited on `/[companyId]/links` by anyone with access to the company. unique (company_id, lower(group_name), lower(name)). `url`: https only, no `user:password@` (check constraint); the form also refuses links whose parameters look like a login (token, receipt, session…). Opened with `rel="noopener noreferrer"` |
+
 ### Later phases (do not build in v1)
 `qualifications` (certificates with expiry), `documents` (+ Storage), `onboarding_checklists`, `vehicle_service_records`, `notifications`.
 
@@ -275,7 +281,7 @@ supabase/
 
 - Login → MFA enrolment/verification
 - Company switcher (Head Admin sees all; Company Admin sees only assigned companies)
-- Company dashboard: employee count, assets by status, items needing return, upcoming expirations (vehicle inspection/insurance, software renewals, warranties, inspection dates) in the next 60 days
+- Company dashboard: company links (replaced the employee and asset-status counts after v1), responsibilities, items needing return, upcoming expirations (vehicle inspection/insurance, software renewals, warranties, inspection dates) in the next 60 days
 - Employees: list (search, filter by status/department, pagination), detail page showing **everything currently assigned** plus assignment history
 - Assets, Vehicles, Phone subscriptions, Software: list + detail + assign/return actions
 - Admin (Head Admin): users and roles, invites, company modules, software catalog, audit log
