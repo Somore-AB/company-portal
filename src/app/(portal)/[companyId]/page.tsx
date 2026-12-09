@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { assetStatusLabels, assetStatuses } from "@/features/assets/labels";
 import { getCompany } from "@/features/companies/queries";
 import { EXPIRY_WINDOW_DAYS, getOverview } from "@/features/dashboard/queries";
+import { CompanyLinks } from "@/features/links/components/company-links";
 import { ResponsibilityList } from "@/features/responsibilities/components/responsibility-list";
 import { uuidParam } from "@/lib/route-params";
 
@@ -15,17 +15,7 @@ export default async function CompanyOverviewPage({ params }: PageProps<"/[compa
 
   return (
     <div className="grid gap-8">
-      <section className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-        <Stat label="Anställda" value={overview.employeeCount} href={`/${companyId}/employees`} />
-        {assetStatuses.map((status) => (
-          <Stat
-            key={status}
-            label={`Utrustning: ${assetStatusLabels[status].toLowerCase()}`}
-            value={overview.assetStatusCounts[status] ?? 0}
-            href={`/${companyId}/assets?status=${status}`}
-          />
-        ))}
-      </section>
+      <CompanyLinks companyId={companyId} />
 
       <ResponsibilityList companyId={companyId} modules={company.modules} />
 
@@ -98,14 +88,5 @@ export default async function CompanyOverviewPage({ params }: PageProps<"/[compa
         )}
       </section>
     </div>
-  );
-}
-
-function Stat({ label, value, href }: { label: string; value: number; href: string }) {
-  return (
-    <Link href={href} className="grid gap-1 rounded-lg border p-4 transition-colors hover:bg-muted">
-      <span className="text-2xl font-semibold">{value.toLocaleString("sv-SE")}</span>
-      <span className="text-sm text-muted-foreground">{label}</span>
-    </Link>
   );
 }
