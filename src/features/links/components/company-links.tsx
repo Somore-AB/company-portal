@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { listLinkGroups, type CompanyLink } from "../queries";
+import { listLinkGroups } from "../queries";
+import { LinkIcon } from "./link-icon";
 
 // The company's web tools on Översikt: a heading per group and a box per link.
 // Links open in a new tab without giving the other site a handle back to the
@@ -52,21 +53,3 @@ export async function CompanyLinks({ companyId }: { companyId: string }) {
   );
 }
 
-// The site's icon, or the link's first letter when it has none.
-export function LinkIcon({ companyId, link }: { companyId: string; link: Pick<CompanyLink, "id" | "name" | "iconVersion"> }) {
-  return link.iconVersion ? (
-    // A plain img: next/image adds an inline style attribute, which the CSP blocks.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`/${companyId}/links/${link.id}/icon?v=${link.iconVersion}`}
-      alt=""
-      width={32}
-      height={32}
-      className="size-8 rounded object-contain"
-    />
-  ) : (
-    <span aria-hidden className="flex size-8 items-center justify-center rounded bg-muted font-semibold text-muted-foreground">
-      {link.name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
