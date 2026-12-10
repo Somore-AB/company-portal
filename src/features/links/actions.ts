@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireMfaSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { fetchIcon } from "./icon";
+import { readLogo } from "./logo";
 import { linkFormFields, linkSchema } from "./schemas";
 
 // Ids bound to these actions come back from the client, so they are validated
@@ -49,6 +50,8 @@ export async function createLink(companyId: string, _prev: FormState, formData: 
   const values = readLinkForm(formData);
   const parsed = linkSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? null, values };
+  const logo = await readLogo(formData);
+  if ("error" in logo) return { status: "error", message: logo.error, values };
 
   const supabase = await createClient();
   const { error } = await supabase.from("company_links").insert({
@@ -56,7 +59,8 @@ export async function createLink(companyId: string, _prev: FormState, formData: 
     group_name: parsed.data.groupName,
     name: parsed.data.name,
     url: parsed.data.url,
-    icon: await fetchIcon(parsed.data.url),
+    // An uploaded logo wins over the site's own icon.
+    icon: logo.icon ?? (await fetchIcon(parsed.data.url)),
   });
   if (error) return { status: "error", message: dbErrorMessage(error), values };
 
@@ -76,6 +80,8 @@ export async function updateLink(
   const values = readLinkForm(formData);
   const parsed = linkSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? null, values };
+  const logo = await readLogo(formData);
+  if ("error" in logo) return { status: "error", message: logo.error, values };
 
   const supabase = await createClient();
   const current = await supabase
@@ -86,9 +92,11 @@ export async function updateLink(
     .maybeSingle();
   if (current.error) return { status: "error", message: dbErrorMessage(current.error), values };
   if (!current.data) return { status: "error", message: "Länken hittades inte.", values };
-  // Fetch the icon again only when the address changed or there was none.
+  // An uploaded logo wins. Otherwise keep the icon (fetched or uploaded earlier), and
+  // fetch it again only when the address changed or there was none.
   const icon =
-    current.data.url === parsed.data.url && current.data.icon ? current.data.icon : await fetchIcon(parsed.data.url);
+    logo.icon ??
+    (current.data.url === parsed.data.url && current.data.icon ? current.data.icon : await fetchIcon(parsed.data.url));
 
   const { data, error } = await supabase
     .from("company_links")

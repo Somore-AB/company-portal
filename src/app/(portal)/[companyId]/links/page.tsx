@@ -21,8 +21,8 @@ export default async function LinksPage({ params }: PageProps<"/[companyId]/link
           <li>Länkarna visas på Översikt, en ruta per grupp (t.ex. Hemsidor, Leverans, Ärenden).</li>
           <li>Endast https-adresser. Du kan skriva www.exempel.se så läggs https:// till.</li>
           <li>
-            Sidans ikon hämtas när du sparar. Saknas den visas första bokstaven; spara länken igen för att försöka
-            på nytt.
+            Sidans ikon hämtas när du sparar. Vissa sidor blockerar det, och då visas första bokstaven. Ladda
+            i stället upp en egen logga: PNG, JPG, WebP, GIF eller ICO, högst 80 KB. En kvadratisk bild blir finast.
           </li>
           <li>
             <strong className="font-medium text-foreground">
@@ -40,18 +40,24 @@ export default async function LinksPage({ params }: PageProps<"/[companyId]/link
         ))}
       </datalist>
 
-      <section className="grid max-w-5xl gap-2">
+      <section className="grid max-w-6xl gap-2">
         <h3 className="font-medium">Ny länk</h3>
-        <LinkForm action={createLink.bind(null, companyId)} groupListId={GROUP_LIST_ID} submitLabel="Lägg till" />
+        <LinkForm
+          action={createLink.bind(null, companyId)}
+          companyId={companyId}
+          groupListId={GROUP_LIST_ID}
+          submitLabel="Lägg till"
+        />
       </section>
 
       {groups.map((group) => (
-        <section key={group.name} className="grid max-w-5xl gap-2">
+        <section key={group.name} className="grid max-w-6xl gap-2">
           <h3 className="font-medium">{group.name}</h3>
           {group.links.map((link) => (
             <LinkForm
               key={link.id}
               link={link}
+              companyId={companyId}
               action={updateLink.bind(null, companyId, link.id)}
               deleteAction={deleteLink.bind(null, companyId, link.id)}
               groupListId={GROUP_LIST_ID}
