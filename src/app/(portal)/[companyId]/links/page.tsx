@@ -21,8 +21,8 @@ export default async function LinksPage({ params }: PageProps<"/[companyId]/link
           <li>Länkarna visas på Översikt, en ruta per grupp (t.ex. Hemsidor, Leverans, Ärenden).</li>
           <li>Endast https-adresser. Du kan skriva www.exempel.se så läggs https:// till.</li>
           <li>
-            Sidans ikon hämtas när du sparar. Vissa sidor blockerar det, och då visas första bokstaven. Ladda
-            i stället upp en egen logga: PNG, JPG, WebP, GIF eller ICO, högst 80 KB. En kvadratisk bild blir finast.
+            Sidans ikon hämtas automatiskt. Om sidan blockerar det hämtas den via Googles ikontjänst (bara
+            webbplatsens namn skickas). Finns ingen ikon visas första bokstaven.
           </li>
           <li>
             <strong className="font-medium text-foreground">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listLinkGroups } from "../queries";
+import { FillMissingIcons } from "./fill-missing-icons";
 import { LinkIcon } from "./link-icon";
 
 // The company's web tools on Översikt: a heading per group and a box per link.
@@ -8,9 +9,11 @@ import { LinkIcon } from "./link-icon";
 export async function CompanyLinks({ companyId }: { companyId: string }) {
   const groups = await listLinkGroups(companyId);
   const editHref = `/${companyId}/links`;
+  const missingIcons = groups.some((group) => group.links.some((link) => link.iconVersion === null));
 
   return (
     <section className="grid gap-4">
+      {missingIcons && <FillMissingIcons companyId={companyId} />}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">Länkar</h2>
         <Link href={editHref} className="text-sm text-muted-foreground underline-offset-4 hover:underline">

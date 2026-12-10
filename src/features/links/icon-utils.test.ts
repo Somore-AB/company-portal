@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { iconCandidates, isBlockedAddress, sniffImageType } from "./icon-utils";
+import { googleFaviconUrl, iconCandidates, isBlockedAddress, sniffImageType } from "./icon-utils";
 
 describe("isBlockedAddress", () => {
   it("blocks local, private and metadata addresses", () => {
@@ -56,5 +56,12 @@ describe("iconCandidates", () => {
     expect(iconCandidates(page, `<link rel="shortcut icon" href="http://cdn.example.se/f.ico">`).map((url) => url.href)).toEqual([
       "https://app.example.se/favicon.ico",
     ]);
+  });
+});
+
+describe("googleFaviconUrl", () => {
+  it("sends only the host name, encoded", () => {
+    expect(googleFaviconUrl("www.rexel.se").href).toBe("https://www.google.com/s2/favicons?domain=www.rexel.se&sz=64");
+    expect(googleFaviconUrl("a.se&sz=1").searchParams.get("domain")).toBe("a.se&sz=1");
   });
 });
