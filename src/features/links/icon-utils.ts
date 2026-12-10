@@ -94,3 +94,9 @@ export function iconCandidates(pageUrl: URL, html: string): URL[] {
   candidates.push(new URL("/favicon.ico", pageUrl.origin));
   return candidates.filter((url, index) => candidates.findIndex((other) => other.href === url.href) === index);
 }
+
+// Google's public favicon service, used when the site itself won't give us its icon.
+// Only the host name is sent. It answers 404 when it has no icon for the site.
+export function googleFaviconUrl(hostname: string): URL {
+  return new URL(`https://www.google.com/s2/favicons?${new URLSearchParams({ domain: hostname, sz: "64" })}`);
+}

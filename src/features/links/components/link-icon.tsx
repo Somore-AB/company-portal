@@ -1,4 +1,4 @@
-// The site's icon or uploaded logo, or the link's first letter when it has none.
+// The link's stored icon, or its first letter when it has none.
 // iconVersion changes when the link is saved, so browsers load the new image.
 export function LinkIcon({
   companyId,
