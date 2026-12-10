@@ -43,7 +43,6 @@ export async function CompanyLinks({ companyId }: { companyId: string }) {
                   >
                     <LinkIcon companyId={companyId} link={link} />
                     <span className="font-medium">{link.name}</span>
-                    <span className="max-w-full truncate text-xs text-muted-foreground">{link.host}</span>
                     <span className="sr-only">(öppnas i en ny flik)</span>
                   </a>
                 </li>

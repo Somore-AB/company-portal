@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 // The company_id filter scopes the page to the company in the URL; RLS decides access.
 
 // iconVersion changes when the link is saved, so browsers fetch a new icon.
-export type CompanyLink = { id: string; groupName: string; name: string; url: string; host: string; iconVersion: string | null };
+export type CompanyLink = { id: string; groupName: string; name: string; url: string; iconVersion: string | null };
 export type LinkGroup = { name: string; links: CompanyLink[] };
 
 // Grouped by heading; headings and names in Swedish alphabetical order (column collation).
@@ -28,7 +28,6 @@ export async function listLinkGroups(companyId: string): Promise<LinkGroup[]> {
       groupName: row.group_name,
       name: row.name,
       url: row.url,
-      host: new URL(row.url).host,
       iconVersion: row.icon ? String(Date.parse(row.updated_at)) : null,
     });
     groups.set(key, group);
