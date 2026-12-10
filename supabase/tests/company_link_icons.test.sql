@@ -1,7 +1,7 @@
 -- Company link icons: only small raster images as data URLs.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(7);
 
 insert into public.companies (id, name, org_number) values
   ('20000000-0000-4000-8000-00000000000a', 'Company A', 'test-a');
@@ -28,6 +28,10 @@ select throws_ok(
   $$ update public.company_links set icon = 'data:image/png;base64,' || repeat('A', 120000)
      where id = '60000000-0000-4000-8000-00000000000a' $$,
   '23514', null, 'oversized icons are rejected');
+
+select col_type_is('public', 'company_links', 'icon_checked_at', 'timestamp with time zone',
+  'icon_checked_at is a timestamptz');
+select col_is_null('public', 'company_links', 'icon_checked_at', 'icon_checked_at is optional');
 
 select * from finish();
 rollback;
