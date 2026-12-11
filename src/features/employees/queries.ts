@@ -11,10 +11,10 @@ export const EMPLOYEES_PAGE_SIZE = 25;
 
 export type EmployeeListItem = {
   id: string;
-  employeeNumber: string;
   firstName: string;
   lastName: string;
-  jobTitle: string | null;
+  email: string | null;
+  phone: string | null;
   departmentName: string | null;
   status: EmploymentStatus;
   archived: boolean;
@@ -28,7 +28,7 @@ export async function listEmployees(
   let builder = supabase
     .from("employees")
     .select(
-      "id, employee_number, first_name, last_name, job_title, employment_status, archived_at, department:departments!employees_department_fkey(name)",
+      "id, first_name, last_name, work_email, work_phone, employment_status, archived_at, department:departments!employees_department_fkey(name)",
       { count: "exact" },
     )
     .eq("company_id", companyId);
@@ -52,10 +52,10 @@ export async function listEmployees(
   return {
     rows: data.map((row) => ({
       id: row.id,
-      employeeNumber: row.employee_number,
       firstName: row.first_name,
       lastName: row.last_name,
-      jobTitle: row.job_title,
+      email: row.work_email,
+      phone: row.work_phone,
       departmentName: row.department?.name ?? null,
       status: row.employment_status,
       archived: row.archived_at !== null,

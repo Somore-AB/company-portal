@@ -62,8 +62,8 @@ export default async function EmployeesPage({ params, searchParams }: PageProps<
             <TableHeader>
               <TableRow>
                 <TableHead>Namn</TableHead>
-                <TableHead>Anst.nr</TableHead>
-                <TableHead>Befattning</TableHead>
+                <TableHead>E-post</TableHead>
+                <TableHead>Telefon</TableHead>
                 <TableHead>Avdelning</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
@@ -77,8 +77,8 @@ export default async function EmployeesPage({ params, searchParams }: PageProps<
                     </Link>
                     {employee.archived && <span className="ml-2 text-xs text-muted-foreground">Arkiverad</span>}
                   </TableCell>
-                  <TableCell>{employee.employeeNumber}</TableCell>
-                  <TableCell>{employee.jobTitle}</TableCell>
+                  <TableCell>{employee.email}</TableCell>
+                  <TableCell>{employee.phone}</TableCell>
                   <TableCell>{employee.departmentName}</TableCell>
                   <TableCell>{employmentStatusLabels[employee.status]}</TableCell>
                 </TableRow>
