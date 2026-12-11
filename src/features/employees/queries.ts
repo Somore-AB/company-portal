@@ -40,8 +40,8 @@ export async function listEmployees(
 
   const from = (query.page - 1) * EMPLOYEES_PAGE_SIZE;
   const { data, count, error } = await builder
-    .order("last_name")
     .order("first_name")
+    .order("last_name")
     .order("id")
     .range(from, from + EMPLOYEES_PAGE_SIZE - 1);
 

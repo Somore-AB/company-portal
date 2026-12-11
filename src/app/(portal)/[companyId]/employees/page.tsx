@@ -73,7 +73,7 @@ export default async function EmployeesPage({ params, searchParams }: PageProps<
                 <TableRow key={employee.id}>
                   <TableCell>
                     <Link href={`${basePath}/${employee.id}`} className="font-medium hover:underline">
-                      {employee.lastName}, {employee.firstName}
+                      {employee.firstName} {employee.lastName}
                     </Link>
                     {employee.archived && <span className="ml-2 text-xs text-muted-foreground">Arkiverad</span>}
                   </TableCell>
